@@ -121,3 +121,8 @@ vtr() {
 
     walk_dir "$current_path" "" 0
 }
+
+# --- String helpers ---
+if [[ -f "$HOME/.local/lib/str.sh" ]]; then
+    source "$HOME/.local/lib/str.sh"
+fi
