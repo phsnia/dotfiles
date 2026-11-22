@@ -1,0 +1,446 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="setup_8md" kind="file" language="Markdown">
+    <compoundname>setup.md</compoundname>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <programlisting>
+<codeline><highlight class="normal">#<sp/>Doxygen<sp/>Setup</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Table<sp/>of<sp/>contents</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">1.<sp/>[Overview](#overview)</highlight></codeline>
+<codeline><highlight class="normal">2.<sp/>[Prerequisites](#prerequisites)</highlight></codeline>
+<codeline><highlight class="normal">3.<sp/>[Installation](#installation)</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/>-<sp/>[3.1<sp/>Package<sp/>managers](#package-managers)</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/>-<sp/>[3.2<sp/>Portable<sp/>install<sp/>(no<sp/>root)](#portable-install)</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/>-<sp/>[3.3<sp/>Verify](#verify)</highlight></codeline>
+<codeline><highlight class="normal">4.<sp/>[Repository<sp/>layout](#layout)</highlight></codeline>
+<codeline><highlight class="normal">5.<sp/>[Configure<sp/>the<sp/>Doxyfile](#configure)</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/>-<sp/>[5.1<sp/>Core<sp/>settings](#core-settings)</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/>-<sp/>[5.2<sp/>Setting<sp/>reference](#setting-reference)</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/>-<sp/>[5.3<sp/>Markdown<sp/>main<sp/>page](#markdown-main-page)</highlight></codeline>
+<codeline><highlight class="normal">6.<sp/>[Document<sp/>the<sp/>code](#document-code)</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/>-<sp/>[6.1<sp/>Comment<sp/>blocks](#comment-blocks)</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/>-<sp/>[6.2<sp/>Common<sp/>commands](#common-commands)</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/>-<sp/>[6.3<sp/>File-level<sp/>docs](#file-level-docs)</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/>-<sp/>[6.4<sp/>Shell<sp/>scripts](#shell-scripts)</highlight></codeline>
+<codeline><highlight class="normal">7.<sp/>[Generate<sp/>the<sp/>reference](#generate)</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/>-<sp/>[7.1<sp/>Local<sp/>build](#local-build)</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/>-<sp/>[7.2<sp/>Helper<sp/>script](#helper-script)</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/>-<sp/>[7.3<sp/>Update<sp/>the<sp/>config](#update-config)</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/>-<sp/>[7.4<sp/>Markdown<sp/>output](#markdown-output)</highlight></codeline>
+<codeline><highlight class="normal">8.<sp/>[Publish<sp/>the<sp/>output](#publish)</highlight></codeline>
+<codeline><highlight class="normal">9.<sp/>[Continuous<sp/>integration](#ci)</highlight></codeline>
+<codeline><highlight class="normal">10.<sp/>[Troubleshooting](#troubleshooting)</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">##<sp/>1.<sp/>Overview<sp/>{#overview}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Doxygen<sp/>reads<sp/>source<sp/>code<sp/>and<sp/>Markdown<sp/>files<sp/>and<sp/>produces<sp/>a<sp/>static<sp/>HTML</highlight></codeline>
+<codeline><highlight class="normal">reference.<sp/>In<sp/>this<sp/>repository:</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">-<sp/>`doxygen/`<sp/>holds<sp/>the<sp/>source<sp/>documentation<sp/>and<sp/>the<sp/>`Doxyfile`.</highlight></codeline>
+<codeline><highlight class="normal">-<sp/>`docs/`<sp/>holds<sp/>the<sp/>generated<sp/>references:<sp/>`docs/html/`<sp/>(site)<sp/>and<sp/>`docs/md/`</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/>(Markdown,<sp/>via<sp/>Doxybook2).</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">The<sp/>repository<sp/>has<sp/>no<sp/>C/C++<sp/>sources,<sp/>so<sp/>the<sp/>Markdown<sp/>pages<sp/>themselves<sp/>are<sp/>the</highlight></codeline>
+<codeline><highlight class="normal">input<sp/>(`USE_MDFILE_AS_MAINPAGE`).<sp/>When<sp/>C/C++<sp/>is<sp/>added<sp/>later,<sp/>point<sp/>`INPUT`<sp/>at<sp/>it</highlight></codeline>
+<codeline><highlight class="normal">and<sp/>document<sp/>functions<sp/>with<sp/>Doxygen<sp/>comment<sp/>blocks.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Example<sp/>page:<sp/>\ref<sp/>demo.sh<sp/>&quot;demo.sh&quot;<sp/>documents<sp/>a<sp/>shell<sp/>script<sp/>from<sp/>its<sp/>source</highlight></codeline>
+<codeline><highlight class="normal">comments.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">##<sp/>2.<sp/>Prerequisites<sp/>{#prerequisites}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">-<sp/>Doxygen<sp/>1.10<sp/>or<sp/>newer.<sp/>This<sp/>page<sp/>was<sp/>generated<sp/>with<sp/>1.12.0.</highlight></codeline>
+<codeline><highlight class="normal">-<sp/>Optional:<sp/>Graphviz<sp/>(`dot`)<sp/>for<sp/>class,<sp/>include,<sp/>and<sp/>caller<sp/>graphs.</highlight></codeline>
+<codeline><highlight class="normal">-<sp/>Optional:<sp/>a<sp/>C/C++<sp/>compiler<sp/>for<sp/>Doxygen&apos;s<sp/>preprocessing<sp/>step</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/>(`ENABLE_PREPROCESSING`)<sp/>if<sp/>the<sp/>code<sp/>uses<sp/>macros.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Doxygen<sp/>does<sp/>not<sp/>need<sp/>a<sp/>build<sp/>system<sp/>or<sp/>compiler<sp/>to<sp/>render<sp/>Markdown<sp/>pages.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">##<sp/>3.<sp/>Installation<sp/>{#installation}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">###<sp/>3.1<sp/>Package<sp/>managers<sp/>{#package-managers}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">```sh</highlight></codeline>
+<codeline><highlight class="normal">#<sp/>Arch<sp/>Linux</highlight></codeline>
+<codeline><highlight class="normal">sudo<sp/>pacman<sp/>-S<sp/>doxygen<sp/>graphviz</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">#<sp/>Debian<sp/>/<sp/>Ubuntu</highlight></codeline>
+<codeline><highlight class="normal">sudo<sp/>apt<sp/>install<sp/>doxygen<sp/>graphviz</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">#<sp/>Fedora</highlight></codeline>
+<codeline><highlight class="normal">sudo<sp/>dnf<sp/>install<sp/>doxygen<sp/>graphviz</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">#<sp/>macOS<sp/>(Homebrew)</highlight></codeline>
+<codeline><highlight class="normal">brew<sp/>install<sp/>doxygen<sp/>graphviz</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">#<sp/>Windows<sp/>(winget)</highlight></codeline>
+<codeline><highlight class="normal">winget<sp/>install<sp/>Doxygen.Doxygen</highlight></codeline>
+<codeline><highlight class="normal">```</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Graphviz<sp/>is<sp/>optional;<sp/>install<sp/>it<sp/>only<sp/>if<sp/>`HAVE_DOT<sp/>=<sp/>YES`.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">###<sp/>3.2<sp/>Portable<sp/>install<sp/>(no<sp/>root)<sp/>{#portable-install}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Official<sp/>releases<sp/>ship<sp/>a<sp/>standalone<sp/>Linux<sp/>archive.<sp/>Extract<sp/>it<sp/>anywhere<sp/>and<sp/>add</highlight></codeline>
+<codeline><highlight class="normal">its<sp/>`bin`<sp/>directory<sp/>to<sp/>`PATH`:</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">```sh</highlight></codeline>
+<codeline><highlight class="normal">version=1.12.0</highlight></codeline>
+<codeline><highlight class="normal">curl<sp/>-fsSLO<sp/>&quot;https://github.com/doxygen/doxygen/releases/download/Release_${version//./_}/doxygen-${version}.linux.bin.tar.gz&quot;</highlight></codeline>
+<codeline><highlight class="normal">tar<sp/>xzf<sp/>&quot;doxygen-${version}.linux.bin.tar.gz&quot;</highlight></codeline>
+<codeline><highlight class="normal">export<sp/>PATH=&quot;$PWD/doxygen-${version}/bin:$PATH&quot;</highlight></codeline>
+<codeline><highlight class="normal">```</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">This<sp/>is<sp/>useful<sp/>on<sp/>machines<sp/>without<sp/>`sudo`,<sp/>such<sp/>as<sp/>shared<sp/>or<sp/>container<sp/>hosts.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">###<sp/>3.3<sp/>Verify<sp/>{#verify}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">```sh</highlight></codeline>
+<codeline><highlight class="normal">doxygen<sp/>--version</highlight></codeline>
+<codeline><highlight class="normal">dot<sp/>-V<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>#<sp/>only<sp/>when<sp/>Graphviz<sp/>is<sp/>installed</highlight></codeline>
+<codeline><highlight class="normal">```</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">A<sp/>version<sp/>number<sp/>must<sp/>be<sp/>printed.<sp/>If<sp/>`doxygen`<sp/>is<sp/>not<sp/>found,<sp/>the<sp/>`PATH`<sp/>change</highlight></codeline>
+<codeline><highlight class="normal">above<sp/>did<sp/>not<sp/>persist;<sp/>add<sp/>it<sp/>to<sp/>the<sp/>shell<sp/>profile.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">##<sp/>4.<sp/>Repository<sp/>layout<sp/>{#layout}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">```text</highlight></codeline>
+<codeline><highlight class="normal">dotfiles/</highlight></codeline>
+<codeline><highlight class="normal">├──<sp/>doxygen/</highlight></codeline>
+<codeline><highlight class="normal">│<sp/><sp/><sp/>├──<sp/>Doxyfile<sp/><sp/><sp/><sp/><sp/><sp/><sp/>#<sp/>configuration</highlight></codeline>
+<codeline><highlight class="normal">│<sp/><sp/><sp/>├──<sp/>gen.sh<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>#<sp/>HTML<sp/>build<sp/>helper</highlight></codeline>
+<codeline><highlight class="normal">│<sp/><sp/><sp/>├──<sp/>gen-md.sh<sp/><sp/><sp/><sp/><sp/><sp/>#<sp/>Markdown<sp/>build<sp/>helper</highlight></codeline>
+<codeline><highlight class="normal">│<sp/><sp/><sp/>├──<sp/>sh2doxy.py<sp/><sp/><sp/><sp/><sp/>#<sp/>shell-comment<sp/>input<sp/>filter</highlight></codeline>
+<codeline><highlight class="normal">│<sp/><sp/><sp/>├──<sp/>fix-md-links.py#<sp/>TOC<sp/>link<sp/>fixer<sp/>for<sp/>Doxybook2</highlight></codeline>
+<codeline><highlight class="normal">│<sp/><sp/><sp/>├──<sp/>setup.md<sp/><sp/><sp/><sp/><sp/><sp/><sp/>#<sp/>this<sp/>page<sp/>(main<sp/>page)</highlight></codeline>
+<codeline><highlight class="normal">│<sp/><sp/><sp/>└──<sp/>demo.sh<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>#<sp/>documented<sp/>shell<sp/>script</highlight></codeline>
+<codeline><highlight class="normal">└──<sp/>docs/</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/>├──<sp/>html/<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>#<sp/>generated<sp/>HTML<sp/>reference</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/>├──<sp/>xml/<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>#<sp/>generated<sp/>Doxygen<sp/>XML</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/>└──<sp/>md/<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>#<sp/>generated<sp/>Markdown<sp/>reference</highlight></codeline>
+<codeline><highlight class="normal">```</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">`docs/`<sp/>also<sp/>contains<sp/>hand-written<sp/>notes<sp/>such<sp/>as<sp/>`thunar-terminal.md`;<sp/>the</highlight></codeline>
+<codeline><highlight class="normal">generated<sp/>sites<sp/>live<sp/>in<sp/>the<sp/>separate<sp/>subdirectories.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">##<sp/>5.<sp/>Configure<sp/>the<sp/>Doxyfile<sp/>{#configure}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Generate<sp/>a<sp/>commented<sp/>default<sp/>file<sp/>with:</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">```sh</highlight></codeline>
+<codeline><highlight class="normal">doxygen<sp/>-g<sp/>Doxyfile</highlight></codeline>
+<codeline><highlight class="normal">```</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Only<sp/>a<sp/>small<sp/>subset<sp/>of<sp/>the<sp/>~300<sp/>settings<sp/>needs<sp/>changing.<sp/>The<sp/>file<sp/>used<sp/>here<sp/>is:</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">```text</highlight></codeline>
+<codeline><highlight class="normal">PROJECT_NAME<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>=<sp/>&quot;Doxygen<sp/>Setup&quot;</highlight></codeline>
+<codeline><highlight class="normal">PROJECT_BRIEF<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>=<sp/>&quot;Reference<sp/>for<sp/>this<sp/>repository&quot;</highlight></codeline>
+<codeline><highlight class="normal">OUTPUT_DIRECTORY<sp/><sp/><sp/><sp/><sp/><sp/><sp/>=<sp/>../docs</highlight></codeline>
+<codeline><highlight class="normal">INPUT<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>=<sp/>.</highlight></codeline>
+<codeline><highlight class="normal">FILE_PATTERNS<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>=<sp/>*.md<sp/>*.markdown<sp/>*.c<sp/>*.h<sp/>*.cpp<sp/>*.hpp<sp/>*.sh</highlight></codeline>
+<codeline><highlight class="normal">EXTENSION_MAPPING<sp/><sp/><sp/><sp/><sp/><sp/>=<sp/>sh=C</highlight></codeline>
+<codeline><highlight class="normal">FILTER_PATTERNS<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>=<sp/>*.sh=./sh2doxy.py</highlight></codeline>
+<codeline><highlight class="normal">EXCLUDE<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>=<sp/>gen.sh<sp/>gen-md.sh</highlight></codeline>
+<codeline><highlight class="normal">RECURSIVE<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>=<sp/>YES</highlight></codeline>
+<codeline><highlight class="normal">USE_MDFILE_AS_MAINPAGE<sp/>=<sp/>setup.md</highlight></codeline>
+<codeline><highlight class="normal">EXTRACT_ALL<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>=<sp/>YES</highlight></codeline>
+<codeline><highlight class="normal">QUIET<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>=<sp/>YES</highlight></codeline>
+<codeline><highlight class="normal">WARN_IF_UNDOCUMENTED<sp/><sp/><sp/>=<sp/>NO</highlight></codeline>
+<codeline><highlight class="normal">WARN_IF_DOC_ERROR<sp/><sp/><sp/><sp/><sp/><sp/>=<sp/>YES</highlight></codeline>
+<codeline><highlight class="normal">GENERATE_HTML<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>=<sp/>YES</highlight></codeline>
+<codeline><highlight class="normal">HTML_OUTPUT<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>=<sp/>html</highlight></codeline>
+<codeline><highlight class="normal">GENERATE_XML<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>=<sp/>YES</highlight></codeline>
+<codeline><highlight class="normal">XML_OUTPUT<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>=<sp/>xml</highlight></codeline>
+<codeline><highlight class="normal">GENERATE_LATEX<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>=<sp/>NO</highlight></codeline>
+<codeline><highlight class="normal">SOURCE_BROWSER<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>=<sp/>YES</highlight></codeline>
+<codeline><highlight class="normal">HAVE_DOT<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>=<sp/>NO</highlight></codeline>
+<codeline><highlight class="normal">```</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">###<sp/>5.1<sp/>Core<sp/>settings<sp/>{#core-settings}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">-<sp/>`OUTPUT_DIRECTORY`<sp/>is<sp/>resolved<sp/>relative<sp/>to<sp/>the<sp/>directory<sp/>Doxygen<sp/>runs<sp/>in,<sp/>not</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/>relative<sp/>to<sp/>the<sp/>`Doxyfile`.<sp/>Run<sp/>from<sp/>`doxygen/`<sp/>(the<sp/>helper<sp/>scripts<sp/>do).</highlight></codeline>
+<codeline><highlight class="normal">-<sp/>`INPUT<sp/>=<sp/>.`<sp/>scans<sp/>the<sp/>`doxygen/`<sp/>directory<sp/>only.</highlight></codeline>
+<codeline><highlight class="normal">-<sp/>`FILE_PATTERNS`<sp/>limits<sp/>input<sp/>to<sp/>Markdown,<sp/>C/C++,<sp/>and<sp/>shell<sp/>files.</highlight></codeline>
+<codeline><highlight class="normal">-<sp/>`EXTENSION_MAPPING`<sp/>and<sp/>`FILTER_PATTERNS`<sp/>let<sp/>the<sp/>C<sp/>parser<sp/>read<sp/>shell<sp/>files</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/>(see<sp/>§6.4).</highlight></codeline>
+<codeline><highlight class="normal">-<sp/>`USE_MDFILE_AS_MAINPAGE`<sp/>makes<sp/>`setup.md`<sp/>the<sp/>landing<sp/>page.</highlight></codeline>
+<codeline><highlight class="normal">-<sp/>`GENERATE_XML`<sp/>feeds<sp/>the<sp/>Markdown<sp/>converter<sp/>(see<sp/>§7.4).</highlight></codeline>
+<codeline><highlight class="normal">-<sp/>`EXTRACT_ALL<sp/>=<sp/>YES`<sp/>documents<sp/>even<sp/>symbols<sp/>without<sp/>comment<sp/>blocks;<sp/>set<sp/>it<sp/>to</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/>`NO`<sp/>once<sp/>the<sp/>code<sp/>is<sp/>documented<sp/>to<sp/>surface<sp/>missing<sp/>docs<sp/>as<sp/>warnings.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">###<sp/>5.2<sp/>Setting<sp/>reference<sp/>{#setting-reference}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">|<sp/>Setting<sp/>|<sp/>Purpose<sp/>|<sp/>Value<sp/>here<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>---<sp/>|<sp/>---<sp/>|<sp/>---<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`PROJECT_NAME`<sp/>|<sp/>Title<sp/>in<sp/>the<sp/>header<sp/>and<sp/>browser<sp/>tab<sp/>|<sp/>`Doxygen<sp/>Setup`<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`OUTPUT_DIRECTORY`<sp/>|<sp/>Root<sp/>output<sp/>directory<sp/>|<sp/>`../docs`<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`HTML_OUTPUT`<sp/>|<sp/>Subdirectory<sp/>for<sp/>HTML<sp/>|<sp/>`html`<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`INPUT`<sp/>|<sp/>Files<sp/>and<sp/>directories<sp/>to<sp/>scan<sp/>|<sp/>`.`<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`RECURSIVE`<sp/>|<sp/>Descend<sp/>into<sp/>subdirectories<sp/>|<sp/>`YES`<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`USE_MDFILE_AS_MAINPAGE`<sp/>|<sp/>Markdown<sp/>file<sp/>used<sp/>as<sp/>index<sp/>page<sp/>|<sp/>`setup.md`<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`GENERATE_XML`<sp/>|<sp/>XML<sp/>output<sp/>for<sp/>the<sp/>Markdown<sp/>converter<sp/>|<sp/>`YES`<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`XML_OUTPUT`<sp/>|<sp/>Subdirectory<sp/>for<sp/>XML<sp/>|<sp/>`xml`<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`FILTER_PATTERNS`<sp/>|<sp/>Rewrite<sp/>shell<sp/>docs<sp/>before<sp/>parsing<sp/>|<sp/>`*.sh=./sh2doxy.py`<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`GENERATE_LATEX`<sp/>|<sp/>PDF<sp/>output<sp/>via<sp/>LaTeX<sp/>|<sp/>`NO`<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`SOURCE_BROWSER`<sp/>|<sp/>Cross-referenced<sp/>source<sp/>listing<sp/>|<sp/>`YES`<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`HAVE_DOT`<sp/>|<sp/>Graphviz<sp/>diagrams<sp/>|<sp/>`NO`<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`WARN_IF_DOC_ERROR`<sp/>|<sp/>Report<sp/>malformed<sp/>comments<sp/>|<sp/>`YES`<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`WARN_AS_ERROR`<sp/>|<sp/>Fail<sp/>the<sp/>build<sp/>on<sp/>warnings<sp/>|<sp/>`NO`<sp/>|</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Set<sp/>`WARN_AS_ERROR<sp/>=<sp/>FAIL_ON_WARNINGS`<sp/>in<sp/>CI<sp/>to<sp/>keep<sp/>documentation<sp/>healthy.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">###<sp/>5.3<sp/>Markdown<sp/>main<sp/>page<sp/>{#markdown-main-page}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">`USE_MDFILE_AS_MAINPAGE`<sp/>only<sp/>accepts<sp/>a<sp/>file<sp/>that<sp/>is<sp/>also<sp/>in<sp/>`INPUT`.<sp/>A<sp/>Markdown</highlight></codeline>
+<codeline><highlight class="normal">file<sp/>may<sp/>also<sp/>declare<sp/>itself<sp/>with<sp/>a<sp/>`\mainpage`<sp/>command,<sp/>but<sp/>the<sp/>setting<sp/>is</highlight></codeline>
+<codeline><highlight class="normal">simpler<sp/>when<sp/>there<sp/>is<sp/>a<sp/>single<sp/>landing<sp/>page.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Doxygen<sp/>reads<sp/>Markdown<sp/>but<sp/>does<sp/>not<sp/>write<sp/>it.<sp/>`GENERATE_MARKDOWN`<sp/>is<sp/>not<sp/>a<sp/>valid</highlight></codeline>
+<codeline><highlight class="normal">setting;<sp/>Doxygen<sp/>reports<sp/>`ignoring<sp/>unsupported<sp/>tag`.<sp/>Generate<sp/>HTML/XML<sp/>directly,</highlight></codeline>
+<codeline><highlight class="normal">or<sp/>convert<sp/>the<sp/>XML<sp/>to<sp/>Markdown<sp/>with<sp/>Doxybook2<sp/>(see<sp/>§7.4).</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">##<sp/>6.<sp/>Document<sp/>the<sp/>code<sp/>{#document-code}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">###<sp/>6.1<sp/>Comment<sp/>blocks<sp/>{#comment-blocks}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Use<sp/>`/**<sp/>...<sp/>*/`<sp/>or<sp/>`///`<sp/>before<sp/>the<sp/>declaration.<sp/>Doxygen<sp/>associates<sp/>the<sp/>block</highlight></codeline>
+<codeline><highlight class="normal">with<sp/>the<sp/>next<sp/>symbol.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">```c</highlight></codeline>
+<codeline><highlight class="normal">/**</highlight></codeline>
+<codeline><highlight class="normal"><sp/>*<sp/>\brief<sp/>Add<sp/>two<sp/>integers.</highlight></codeline>
+<codeline><highlight class="normal"><sp/>*</highlight></codeline>
+<codeline><highlight class="normal"><sp/>*<sp/>\param<sp/>a<sp/>First<sp/>operand.</highlight></codeline>
+<codeline><highlight class="normal"><sp/>*<sp/>\param<sp/>b<sp/>Second<sp/>operand.</highlight></codeline>
+<codeline><highlight class="normal"><sp/>*<sp/>\return<sp/>Sum<sp/>of<sp/>\p<sp/>a<sp/>and<sp/>\p<sp/>b.</highlight></codeline>
+<codeline><highlight class="normal"><sp/>*/</highlight></codeline>
+<codeline><highlight class="normal">int<sp/>add(int<sp/>a,<sp/>int<sp/>b);</highlight></codeline>
+<codeline><highlight class="normal">```</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">With<sp/>`JAVADOC_AUTOBRIEF<sp/>=<sp/>YES`<sp/>the<sp/>first<sp/>sentence<sp/>becomes<sp/>the<sp/>brief<sp/>description,</highlight></codeline>
+<codeline><highlight class="normal">so<sp/>`\brief`<sp/>can<sp/>be<sp/>omitted.<sp/>`@`<sp/>may<sp/>be<sp/>used<sp/>instead<sp/>of<sp/>`\`<sp/>for<sp/>every<sp/>command.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">###<sp/>6.2<sp/>Common<sp/>commands<sp/>{#common-commands}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">|<sp/>Command<sp/>|<sp/>Use<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>---<sp/>|<sp/>---<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`\brief`<sp/>|<sp/>One-line<sp/>summary<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`\param<sp/>name`<sp/>|<sp/>Document<sp/>a<sp/>parameter<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`\return`<sp/>|<sp/>Document<sp/>the<sp/>return<sp/>value<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`\retval<sp/>value`<sp/>|<sp/>Document<sp/>a<sp/>specific<sp/>return<sp/>value<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`\note`,<sp/>`\warning`<sp/>|<sp/>Callouts<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`\see`<sp/>|<sp/>Cross<sp/>reference<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`\file`<sp/>|<sp/>Document<sp/>the<sp/>current<sp/>file<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`\ingroup`<sp/>|<sp/>Add<sp/>to<sp/>a<sp/>named<sp/>group<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`\defgroup`<sp/>|<sp/>Define<sp/>a<sp/>group<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`\code`<sp/>/<sp/>`\endcode`<sp/>|<sp/>Code<sp/>block<sp/>inside<sp/>a<sp/>comment<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`\todo`<sp/>|<sp/>Track<sp/>unfinished<sp/>work<sp/>|</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">###<sp/>6.3<sp/>File-level<sp/>docs<sp/>{#file-level-docs}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Each<sp/>public<sp/>header<sp/>should<sp/>start<sp/>with<sp/>a<sp/>file<sp/>block<sp/>so<sp/>it<sp/>appears<sp/>in<sp/>the<sp/>file</highlight></codeline>
+<codeline><highlight class="normal">list:</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">```c</highlight></codeline>
+<codeline><highlight class="normal">/**<sp/>\file<sp/>add.h</highlight></codeline>
+<codeline><highlight class="normal"><sp/>*<sp/><sp/>\brief<sp/>Integer<sp/>arithmetic<sp/>helpers.</highlight></codeline>
+<codeline><highlight class="normal"><sp/>*/</highlight></codeline>
+<codeline><highlight class="normal">```</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">###<sp/>6.4<sp/>Shell<sp/>scripts<sp/>{#shell-scripts}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Doxygen<sp/>has<sp/>no<sp/>Bash<sp/>parser.<sp/>Map<sp/>the<sp/>extension<sp/>to<sp/>C<sp/>and<sp/>give<sp/>Doxygen<sp/>comments<sp/>it</highlight></codeline>
+<codeline><highlight class="normal">understands.<sp/>The<sp/>bundled<sp/>filter<sp/>converts<sp/>shell<sp/>`##`<sp/>blocks<sp/>to<sp/>C<sp/>comments<sp/>before</highlight></codeline>
+<codeline><highlight class="normal">parsing:</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">```text</highlight></codeline>
+<codeline><highlight class="normal">FILE_PATTERNS<sp/><sp/><sp/><sp/><sp/>=<sp/>*.md<sp/>*.sh</highlight></codeline>
+<codeline><highlight class="normal">EXTENSION_MAPPING<sp/>=<sp/>sh=C</highlight></codeline>
+<codeline><highlight class="normal">FILTER_PATTERNS<sp/><sp/><sp/>=<sp/>*.sh=./sh2doxy.py</highlight></codeline>
+<codeline><highlight class="normal">```</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Write<sp/>the<sp/>documentation<sp/>in<sp/>the<sp/>shell<sp/>file:</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">```bash</highlight></codeline>
+<codeline><highlight class="normal">##</highlight></codeline>
+<codeline><highlight class="normal">#<sp/>@brief<sp/>Add<sp/>two<sp/>integers.</highlight></codeline>
+<codeline><highlight class="normal">#</highlight></codeline>
+<codeline><highlight class="normal">#<sp/>@param<sp/>a<sp/>First<sp/>integer.</highlight></codeline>
+<codeline><highlight class="normal">#<sp/>@param<sp/>b<sp/>Second<sp/>integer.</highlight></codeline>
+<codeline><highlight class="normal">#</highlight></codeline>
+<codeline><highlight class="normal">#<sp/>@return<sp/>The<sp/>sum<sp/>of<sp/>a<sp/>and<sp/>b.</highlight></codeline>
+<codeline><highlight class="normal">##</highlight></codeline>
+<codeline><highlight class="normal">sum()<sp/>{</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/>local<sp/>a=$1</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/>local<sp/>b=$2</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/>echo<sp/>$((a<sp/>+<sp/>b))</highlight></codeline>
+<codeline><highlight class="normal">}</highlight></codeline>
+<codeline><highlight class="normal">```</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">`sh2doxy.py`<sp/>rewrites<sp/>the<sp/>block<sp/>to<sp/>`/**<sp/>...<sp/>*/`<sp/>for<sp/>Doxygen;<sp/>the<sp/>source<sp/>listing</highlight></codeline>
+<codeline><highlight class="normal">in<sp/>the<sp/>generated<sp/>docs<sp/>still<sp/>shows<sp/>the<sp/>original<sp/>`##`<sp/>text.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Bash<sp/>declares<sp/>`sum()`<sp/>without<sp/>arguments,<sp/>so<sp/>Doxygen<sp/>cannot<sp/>match<sp/>`@param`<sp/>to<sp/>a</highlight></codeline>
+<codeline><highlight class="normal">parameter<sp/>list<sp/>and<sp/>prints<sp/>`has<sp/>@param<sp/>documentation<sp/>sections<sp/>but<sp/>no<sp/>arguments`.</highlight></codeline>
+<codeline><highlight class="normal">The<sp/>parameters<sp/>still<sp/>appear<sp/>in<sp/>the<sp/>generated<sp/>page;<sp/>the<sp/>warning<sp/>is<sp/>cosmetic.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">See<sp/>\ref<sp/>demo.sh<sp/>&quot;demo.sh&quot;<sp/>for<sp/>the<sp/>complete<sp/>example.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">##<sp/>7.<sp/>Generate<sp/>the<sp/>reference<sp/>{#generate}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">###<sp/>7.1<sp/>Local<sp/>build<sp/>{#local-build}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">From<sp/>the<sp/>repository<sp/>root:</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">```sh</highlight></codeline>
+<codeline><highlight class="normal">cd<sp/>doxygen</highlight></codeline>
+<codeline><highlight class="normal">doxygen<sp/>Doxyfile</highlight></codeline>
+<codeline><highlight class="normal">```</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Or<sp/>without<sp/>changing<sp/>directory:</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">```sh</highlight></codeline>
+<codeline><highlight class="normal">(cd<sp/>doxygen<sp/>&amp;&amp;<sp/>doxygen<sp/>Doxyfile)</highlight></codeline>
+<codeline><highlight class="normal">```</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Open<sp/>`docs/html/index.html`<sp/>in<sp/>a<sp/>browser.<sp/>A<sp/>quick<sp/>local<sp/>server<sp/>avoids</highlight></codeline>
+<codeline><highlight class="normal">`file://`<sp/>restrictions:</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">```sh</highlight></codeline>
+<codeline><highlight class="normal">python3<sp/>-m<sp/>http.server<sp/>8000<sp/>--directory<sp/>docs/html</highlight></codeline>
+<codeline><highlight class="normal">```</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Then<sp/>visit<sp/>&lt;http://localhost:8000&gt;.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">###<sp/>7.2<sp/>Helper<sp/>script<sp/>{#helper-script}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">`doxygen/gen.sh`<sp/>wraps<sp/>the<sp/>build<sp/>so<sp/>the<sp/>working<sp/>directory<sp/>is<sp/>always<sp/>correct:</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">```sh</highlight></codeline>
+<codeline><highlight class="normal">#!/usr/bin/env<sp/>sh</highlight></codeline>
+<codeline><highlight class="normal">set<sp/>-eu</highlight></codeline>
+<codeline><highlight class="normal">cd<sp/>&quot;$(dirname<sp/>&quot;$0&quot;)&quot;</highlight></codeline>
+<codeline><highlight class="normal">rm<sp/>-rf<sp/>../docs/html</highlight></codeline>
+<codeline><highlight class="normal">doxygen<sp/>Doxyfile</highlight></codeline>
+<codeline><highlight class="normal">```</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Run<sp/>it<sp/>from<sp/>anywhere:</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">```sh</highlight></codeline>
+<codeline><highlight class="normal">./doxygen/gen.sh</highlight></codeline>
+<codeline><highlight class="normal">```</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">###<sp/>7.3<sp/>Update<sp/>the<sp/>config<sp/>{#update-config}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">After<sp/>upgrading<sp/>Doxygen,<sp/>rewrite<sp/>the<sp/>file<sp/>with<sp/>new<sp/>settings<sp/>while<sp/>keeping<sp/>the</highlight></codeline>
+<codeline><highlight class="normal">current<sp/>values:</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">```sh</highlight></codeline>
+<codeline><highlight class="normal">cd<sp/>doxygen</highlight></codeline>
+<codeline><highlight class="normal">doxygen<sp/>-u<sp/>Doxyfile</highlight></codeline>
+<codeline><highlight class="normal">```</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Without<sp/>`-u`,<sp/>`doxygen<sp/>-g<sp/>Doxyfile`<sp/>overwrites<sp/>the<sp/>file<sp/>with<sp/>defaults;<sp/>back<sp/>it</highlight></codeline>
+<codeline><highlight class="normal">up<sp/>first.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">###<sp/>7.4<sp/>Markdown<sp/>output<sp/>{#markdown-output}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Doxygen<sp/>has<sp/>no<sp/>Markdown<sp/>writer.<sp/>It<sp/>can<sp/>write<sp/>XML,<sp/>which<sp/>[Doxybook2][doxybook2]</highlight></codeline>
+<codeline><highlight class="normal">converts<sp/>to<sp/>Markdown:</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">```sh</highlight></codeline>
+<codeline><highlight class="normal">#<sp/>One-time:<sp/>download<sp/>the<sp/>Linux<sp/>zip<sp/>from<sp/>the<sp/>releases<sp/>page<sp/>and<sp/>put<sp/>the</highlight></codeline>
+<codeline><highlight class="normal">#<sp/>`doxygen`<sp/>binary<sp/>on<sp/>PATH<sp/>as<sp/>`doxybook2`.</highlight></codeline>
+<codeline><highlight class="normal">doxybook2<sp/>--version</highlight></codeline>
+<codeline><highlight class="normal">```</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Then<sp/>build<sp/>both<sp/>formats:</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">```sh</highlight></codeline>
+<codeline><highlight class="normal">./gen-md.sh</highlight></codeline>
+<codeline><highlight class="normal">```</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">The<sp/>script<sp/>runs<sp/>Doxygen,<sp/>converts<sp/>`docs/xml`<sp/>to<sp/>`docs/md`,<sp/>and<sp/>repairs<sp/>the</highlight></codeline>
+<codeline><highlight class="normal">table-of-contents<sp/>links<sp/>that<sp/>Doxybook2<sp/>drops<sp/>for<sp/>section<sp/>anchors.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">```text</highlight></codeline>
+<codeline><highlight class="normal">docs/md/</highlight></codeline>
+<codeline><highlight class="normal">├──<sp/>index.md<sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>#<sp/>main<sp/>page</highlight></codeline>
+<codeline><highlight class="normal">├──<sp/>index_files.md<sp/><sp/><sp/><sp/><sp/>#<sp/>file<sp/>index</highlight></codeline>
+<codeline><highlight class="normal">└──<sp/>Files/</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/>├──<sp/>demo_8sh.md<sp/><sp/><sp/><sp/>#<sp/>demo.sh<sp/>reference</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/>└──<sp/>setup_8md.md<sp/><sp/><sp/>#<sp/>setup.md<sp/>source<sp/>listing</highlight></codeline>
+<codeline><highlight class="normal">```</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Two<sp/>helpers<sp/>support<sp/>the<sp/>conversion:</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">-<sp/>`sh2doxy.py`<sp/>—<sp/>input<sp/>filter<sp/>that<sp/>converts<sp/>`##`<sp/>blocks<sp/>in<sp/>shell<sp/>files<sp/>to<sp/>the</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/>C<sp/>comments<sp/>Doxygen<sp/>expects<sp/>(§6.4).</highlight></codeline>
+<codeline><highlight class="normal">-<sp/>`fix-md-links.py`<sp/>—<sp/>restores<sp/>`#section`<sp/>links<sp/>in<sp/>the<sp/>generated<sp/>TOC.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">[doxybook2]:<sp/>https://github.com/matusnovak/doxybook2/releases</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">##<sp/>8.<sp/>Publish<sp/>the<sp/>output<sp/>{#publish}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">The<sp/>HTML<sp/>is<sp/>fully<sp/>static.<sp/>Common<sp/>options:</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">-<sp/>Commit<sp/>`docs/html/`<sp/>and<sp/>serve<sp/>it<sp/>with<sp/>GitHub<sp/>Pages<sp/>using<sp/>`/docs`<sp/>as<sp/>the</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/>source<sp/>folder.</highlight></codeline>
+<codeline><highlight class="normal">-<sp/>Build<sp/>in<sp/>CI<sp/>and<sp/>upload<sp/>`docs/html/`<sp/>as<sp/>an<sp/>artifact.</highlight></codeline>
+<codeline><highlight class="normal">-<sp/>Copy<sp/>`docs/html/`<sp/>to<sp/>any<sp/>web<sp/>host.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">If<sp/>the<sp/>generated<sp/>site<sp/>should<sp/>not<sp/>be<sp/>tracked,<sp/>add<sp/>it<sp/>to<sp/>`.gitignore`:</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">```text</highlight></codeline>
+<codeline><highlight class="normal">docs/html/</highlight></codeline>
+<codeline><highlight class="normal">```</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Do<sp/>not<sp/>edit<sp/>files<sp/>under<sp/>`docs/html/`<sp/>by<sp/>hand;<sp/>they<sp/>are<sp/>replaced<sp/>on<sp/>every<sp/>build.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">##<sp/>9.<sp/>Continuous<sp/>integration<sp/>{#ci}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Minimal<sp/>GitHub<sp/>Actions<sp/>job<sp/>that<sp/>fails<sp/>on<sp/>documentation<sp/>warnings:</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">```yaml</highlight></codeline>
+<codeline><highlight class="normal">name:<sp/>docs</highlight></codeline>
+<codeline><highlight class="normal">on:<sp/>[push,<sp/>pull_request]</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">jobs:</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/>doxygen:</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/>runs-on:<sp/>ubuntu-latest</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/>steps:</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>-<sp/>uses:<sp/>actions/checkout@v4</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>-<sp/>run:<sp/>sudo<sp/>apt-get<sp/>update<sp/>&amp;&amp;<sp/>sudo<sp/>apt-get<sp/>install<sp/>-y<sp/>doxygen</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>-<sp/>run:<sp/>cd<sp/>doxygen<sp/>&amp;&amp;<sp/>doxygen<sp/>Doxyfile</highlight></codeline>
+<codeline><highlight class="normal">```</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Add<sp/>`WARN_AS_ERROR<sp/>=<sp/>FAIL_ON_WARNINGS`<sp/>to<sp/>the<sp/>`Doxyfile`<sp/>to<sp/>enforce<sp/>clean</highlight></codeline>
+<codeline><highlight class="normal">builds.<sp/>Upload<sp/>`docs/html`<sp/>with<sp/>`actions/upload-artifact`<sp/>when<sp/>the<sp/>output<sp/>is</highlight></codeline>
+<codeline><highlight class="normal">needed<sp/>outside<sp/>the<sp/>job.</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">##<sp/>10.<sp/>Troubleshooting<sp/>{#troubleshooting}</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">|<sp/>Symptom<sp/>|<sp/>Cause<sp/>|<sp/>Fix<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>---<sp/>|<sp/>---<sp/>|<sp/>---<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`warning:<sp/>source<sp/>&apos;.&apos;<sp/>is<sp/>not<sp/>a<sp/>readable<sp/>file`<sp/>|<sp/>Doxygen<sp/>ran<sp/>outside<sp/>`doxygen/`<sp/>|<sp/>Run<sp/>from<sp/>`doxygen/`<sp/>or<sp/>use<sp/>`gen.sh`<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>Empty<sp/>file<sp/>list<sp/>|<sp/>`INPUT`<sp/>or<sp/>`FILE_PATTERNS`<sp/>too<sp/>narrow<sp/>|<sp/>Add<sp/>the<sp/>extension<sp/>or<sp/>directory<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>Markdown<sp/>page<sp/>missing<sp/>|<sp/>File<sp/>not<sp/>in<sp/>`INPUT`<sp/>|<sp/>Add<sp/>it<sp/>to<sp/>`INPUT`<sp/>or<sp/>`FILE_PATTERNS`<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>Main<sp/>page<sp/>is<sp/>the<sp/>default<sp/>|<sp/>`USE_MDFILE_AS_MAINPAGE`<sp/>path<sp/>wrong<sp/>|<sp/>Use<sp/>the<sp/>path<sp/>as<sp/>seen<sp/>from<sp/>the<sp/>run<sp/>directory<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>`warning:<sp/>Problems<sp/>running<sp/>dot`<sp/>|<sp/>Graphviz<sp/>missing<sp/>|<sp/>Install<sp/>Graphviz<sp/>or<sp/>set<sp/>`HAVE_DOT<sp/>=<sp/>NO`<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>Broken<sp/>cross-references<sp/>|<sp/>Wrong<sp/>anchor<sp/>or<sp/>symbol<sp/>name<sp/>|<sp/>Check<sp/>the<sp/>warnings<sp/>printed<sp/>during<sp/>the<sp/>build<sp/>|</highlight></codeline>
+<codeline><highlight class="normal">|<sp/>Old<sp/>settings<sp/>after<sp/>upgrade<sp/>|<sp/>Config<sp/>not<sp/>regenerated<sp/>|<sp/>Run<sp/>`doxygen<sp/>-u<sp/>Doxyfile`<sp/>|</highlight></codeline>
+<codeline></codeline>
+<codeline><highlight class="normal">Warnings<sp/>are<sp/>printed<sp/>to<sp/>stderr<sp/>and<sp/>are<sp/>not<sp/>fatal<sp/>unless<sp/>`WARN_AS_ERROR`<sp/>is<sp/>set.</highlight></codeline>
+<codeline><highlight class="normal">Read<sp/>them<sp/>after<sp/>every<sp/>build;<sp/>each<sp/>one<sp/>points<sp/>to<sp/>a<sp/>file<sp/>and<sp/>line.</highlight></codeline>
+    </programlisting>
+    <location file="setup.md"/>
+  </compounddef>
+</doxygen>
