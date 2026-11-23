@@ -32,3 +32,37 @@ services:
     environment:
       REDIS_ARGS: "--requirepass ${REDIS_PASSWORD}"
     restart: unless-stopped
+
+  portainer: 
+    image: portainer/portainer-ce:latest
+    container_name: portainer
+    ports:  
+      - "9000:9000"
+      - "9443:9443"
+      # - "8000:8000"
+    volumes: 
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${HOME}/portainer-data:/data
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:9.7.4
+    container_name: mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD}"
+    volumes:
+      - ${HOME}/mysql-data:/var/lib/mysql
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:14.24
+    container_name: postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+    volumes:
+      - ${HOME}/postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped

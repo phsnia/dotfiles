@@ -17,4 +17,8 @@ _1() {
     docker start -ai hello
 }
 
+
+# docker compose up -d <name container>
+# docker compose up -d --with-dependencies app
+
 "$1"
