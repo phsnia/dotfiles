@@ -583,6 +583,31 @@ function Link-SharedSkills {
     }
 }
 
+# Link the repo's .agents directory into %USERPROFILE%\.agents.
+# A real existing directory is backed up, never deleted.
+function Link-Agents {
+    param(
+        [string]$Source = (Join-Path (Split-Path $PSScriptRoot -Parent) '.agents'),
+        [string]$Destination = (Join-Path $env:USERPROFILE '.agents')
+    )
+    if (-not (Test-Path $Source)) { Write-Host "==> No .agents directory; skipping."; return }
+    if (Test-ProfileLinked -Path $Destination -Source $Source) {
+        Write-Host "==> .agents already linked; skipping."; return
+    }
+    Write-Host "==> Linking .agents..."
+    $item = Get-Item -LiteralPath $Destination -ErrorAction SilentlyContinue
+    if ($item -and $item.LinkType -eq 'SymbolicLink') {
+        Remove-Item -LiteralPath $Destination -Force
+    } elseif ($item) {
+        $backup = "$Destination.bak"
+        if (Test-Path $backup) { Remove-Item -LiteralPath $backup -Recurse -Force }
+        Move-Item -LiteralPath $Destination -Destination $backup
+        Write-Host "==> Backed up $Destination -> $backup"
+    }
+    New-Item -ItemType SymbolicLink -Path $Destination -Target $Source | Out-Null
+    Write-Host "==> Linked $Destination -> $Source"
+}
+
 # Check whether the profile is a symlink to the given source.
 #
 # @param {string} Path   - Profile path to inspect.
@@ -616,6 +641,7 @@ function Complete-Bootstrap {
     if (-not (Test-ProfileLinked -Path $link -Source $source)) { throw "Profile symlink verification failed." }
 
     Link-SharedSkills
+    Link-Agents
 
     $state = @{ status = 'complete'; finishedAt = (Get-Date).ToString('o'); profile = $link }
     if ($script:UpdateCheckResult) { $state.windowsUpdate = $script:UpdateCheckResult }

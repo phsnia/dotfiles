@@ -280,6 +280,8 @@ dotfiles() {
         link_config "$src" "$HOME/.claude/skills/${src##*/}"
     done
 
+    link_config "$REPO_DIR/.agents" "$HOME/.agents"
+
     # ~/.ssh cannot be linked wholesale (private keys live there), and ssh has
     # no XDG support, so point ~/.ssh/config at the linked config.
     mkdir -p "$HOME/.ssh"
