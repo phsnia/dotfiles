@@ -7,7 +7,7 @@ services:
     volumes:
       - ${HOME}/labelstudio-data:/label-studio/data
     restart: unless-stopped
-    
+
   neo4j:
     image: neo4j:community
     container_name: neo4j
@@ -33,14 +33,14 @@ services:
       REDIS_ARGS: "--requirepass ${REDIS_PASSWORD}"
     restart: unless-stopped
 
-  portainer: 
+  portainer:
     image: portainer/portainer-ce:latest
     container_name: portainer
-    ports:  
+    ports:
       - "9000:9000"
       - "9443:9443"
       # - "8000:8000"
-    volumes: 
+    volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ${HOME}/portainer-data:/data
     restart: unless-stopped

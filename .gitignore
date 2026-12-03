@@ -22,6 +22,9 @@ __pycache__/
 
 .plans/
 
+# Legacy symlink-time machine-local files (migrated to ~/.config)
+linux/arch/.config/
+
 # Machine-local dotfiles (checked out from linux/.config/)
 linux/.config/git/local
 linux/.config/git/.env

@@ -115,8 +115,9 @@ checkout, and the polkit rule.
 
 ## Managing
 
-The stage keeps a bare repo at `~/.dotfiles` with `$HOME` as its work tree and
-checks out only `.bashrc`, `.config/` and `.claude/skills/`:
+After installation, **`~/.dotfiles` is the source of truth** for these files,
+not the installer checkout. The bare repo at `~/.dotfiles` uses `$HOME` as its
+work tree and tracks only `.bashrc`, `.config/` and `.claude/skills/`:
 
 ```bash
 alias dotfiles='git --git-dir=$HOME/.dotfiles --work-tree=$HOME'
@@ -124,6 +125,17 @@ dotfiles status
 dotfiles add .bashrc .config .claude/skills
 dotfiles commit -m "..."
 ```
+
+Edit files under `~/.config` (not `linux/.config` in the installer checkout)
+and commit them with the alias above. Re-running `bootstrap.sh dotfiles` does
+**not** sync changes back from the installer repo and does not reseed an
+existing `~/.dotfiles`; its commit history is preserved. The checkout is
+forced, so tracked files modified in `$HOME` are first backed up as `.bak`
+(ignored files are left alone). The bare repo is a one-way snapshot of the
+installer and is not pushed back to its `origin`.
+
+If `~/.dotfiles` already exists but is not a git repository, the stage stops
+with an error instead of overwriting it.
 
 On Windows, `win/bootstrap.ps1` links each `shared/.claude/skills/<name>` into
 `%USERPROFILE%\.claude\skills\<name>` (existing real directories are backed up
@@ -142,3 +154,9 @@ These never leave the machine:
 
 The `dotfiles` stage also writes a `~/.ssh/config` include shim and seeds
 `~/.config/ssh/local` from `local.example` when missing.
+
+When upgrading from the old symlink-based install, the stage copies
+`.config/git/local`, `.config/git/.env` and `.config/ssh/local` out of the
+legacy links before removing them, then restores them after the checkout with
+mode `600`. The `ssh/local` seed only runs if migration did not provide a real
+file.

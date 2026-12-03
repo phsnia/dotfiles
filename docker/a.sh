@@ -1,1 +1,0 @@
-grep -Fxvf "$FILE_B" "$.env.example" >> "$.env"
