@@ -57,18 +57,19 @@ function git_push {
     git push origin main
 }
 
-param(
-    [string]$Path = ".",
-    [int]$MatxDepth = -1,
-    [switch]$ShowFiles
-)
-
-function Vtr() {
+function Vtr {
     param(
         [string]$Path = ".",
         [int]$MaxDepth = -1,
         [switch]$ShowFiles
     )
 
-    if($MaxDepth -ge)
+    $gci = @{ Path = $Path; ErrorAction = "SilentlyContinue" }
+    if ($MaxDepth -ge 1) { $gci.Depth = $MaxDepth - 1 }
+
+    $root = (Resolve-Path -Path $Path).Path
+
+    Get-ChildItem @gci |
+        Where-Object { $ShowFiles -or $_.PSIsContainer } |
+        ForEach-Object { $_.FullName.Replace($root, ".") }
 }
