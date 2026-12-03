@@ -1,6 +1,6 @@
 # git config
 
-Shared git configuration, symlinked to `~/.config/git` by
+Shared git configuration, checked out to `~/.config/git` by
 `linux/arch/bootstrap.sh` (the `dotfiles` stage).
 
 Git reads `$XDG_CONFIG_HOME/git/config`, so no `~/.gitconfig` is involved.

@@ -166,6 +166,7 @@ Describe "bootstrap (Pester)" {
             Get-Command Invoke-Debloat -ErrorAction SilentlyContinue | Should Not BeNullOrEmpty
             Get-Command Invoke-Drivers -ErrorAction SilentlyContinue | Should Not BeNullOrEmpty
             Get-Command Complete-Bootstrap -ErrorAction SilentlyContinue | Should Not BeNullOrEmpty
+            Get-Command Link-SharedSkills -ErrorAction SilentlyContinue | Should Not BeNullOrEmpty
             # The stage marker framework is gone: one marker, one stage.
             Get-Command Get-StageMarkerPath -ErrorAction SilentlyContinue | Should BeNullOrEmpty
             Get-Command Test-Stage -ErrorAction SilentlyContinue | Should BeNullOrEmpty
@@ -660,6 +661,7 @@ Describe "bootstrap (Pester)" {
                 $script:Linked = $true
             }
             Mock -CommandName Remove-Item -MockWith {}
+            Mock -CommandName Link-SharedSkills -MockWith {}
         }
 
         It "skips when the profile is already linked and saves completion state" {
@@ -701,6 +703,29 @@ Describe "bootstrap (Pester)" {
             # New-Item runs but the link never appears
             Mock -CommandName New-Item -MockWith {}
             { Complete-Bootstrap } | Should Throw
+        }
+    }
+
+    Context "Link-SharedSkills" {
+        BeforeEach {
+            $script:SkillsSource = Join-Path $script:TempRoot 'shared-skills'
+            [System.IO.Directory]::CreateDirectory((Join-Path $script:SkillsSource 'auditor')) | Out-Null
+            [System.IO.Directory]::CreateDirectory((Join-Path $script:SkillsSource 'planner')) | Out-Null
+            $script:SkillsDest = Join-Path $script:TempRoot 'claude-skills'
+            $script:Links = [System.Collections.Generic.List[object]]::new()
+            Mock -CommandName New-Item -MockWith {
+                param($ItemType, $Path, $Target)
+                if ($ItemType -eq 'SymbolicLink') { $script:Links.Add(@{ Path = $Path; Target = $Target }) }
+            }
+            Mock -CommandName Get-Item -MockWith { $null }
+        }
+
+        It "links every shared skill into the destination" {
+            Link-SharedSkills -Source $script:SkillsSource -Destination $script:SkillsDest
+
+            $script:Links.Count | Should Be 2
+            @($script:Links | Where-Object { $_.Path -like '*auditor' }).Count | Should Be 1
+            @($script:Links | Where-Object { $_.Path -notlike "$($script:SkillsDest)*" }).Count | Should Be 0
         }
     }
 

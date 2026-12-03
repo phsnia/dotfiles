@@ -1,6 +1,6 @@
 # Alacritty
 
-Minimal terminal config, symlinked to `~/.config/alacritty` by
+Minimal terminal config, checked out to `~/.config/alacritty` by
 `linux/arch/bootstrap.sh` (the `dotfiles` stage).
 
 Alacritty reads `$XDG_CONFIG_HOME/alacritty/alacritty.toml`

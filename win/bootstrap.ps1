@@ -29,6 +29,7 @@ $Config = @{
     NvidiaDriver    = 'https://us.download.nvidia.com/Windows/616.56/616.56-desktop-win10-win11-64bit-international-dch-whql.exe'
     UpdateSettings  = 'ms-settings:windowsupdate'
     UpdateMaxRounds = 5
+    SharedSkills    = Join-Path (Split-Path $PSScriptRoot -Parent) 'shared\.claude\skills'
 }
 
 # --- Support -----------------------------------------------------------------
@@ -544,6 +545,44 @@ function Invoke-Drivers {
 
 # --- Profile -----------------------------------------------------------------
 
+# Link the shared Claude Code skills into %USERPROFILE%\.claude\skills.
+# Local-only skills (for example the generated synced/ cache) are left alone.
+#
+# @param {string} Source      - Shared skills directory.
+# @param {string} Destination - Target ~/.claude/skills directory.
+# @example
+#   Link-SharedSkills
+function Link-SharedSkills {
+    param(
+        [string]$Source = $Config.SharedSkills,
+        [string]$Destination = (Join-Path $env:USERPROFILE '.claude\skills')
+    )
+    if (-not (Test-Path $Source)) { Write-Host "==> No shared Claude skills; skipping."; return }
+
+    Write-Host "==> Linking shared Claude skills..."
+    New-Item -ItemType Directory -Path $Destination -Force | Out-Null
+    foreach ($skill in @(Get-ChildItem -Directory $Source)) {
+        $dest = Join-Path $Destination $skill.Name
+        $item = Get-Item -LiteralPath $dest -ErrorAction SilentlyContinue
+        if ($item -and $item.LinkType -eq 'SymbolicLink' -and $item.Target -contains $skill.FullName) {
+            Write-Host "==> Skill already linked: $($skill.Name)"
+            continue
+        }
+        if ($item) {
+            if ($item.LinkType -eq 'SymbolicLink') { Remove-Item -LiteralPath $dest -Force }
+            else {
+                # Back up a real skill directory instead of deleting it.
+                $backup = "$dest.bak"
+                if (Test-Path $backup) { Remove-Item -LiteralPath $backup -Recurse -Force }
+                Move-Item -LiteralPath $dest -Destination $backup
+                Write-Host "==> Backed up $dest -> $backup"
+            }
+        }
+        New-Item -ItemType SymbolicLink -Path $dest -Target $skill.FullName | Out-Null
+        Write-Host "==> Linked $dest -> $($skill.FullName)"
+    }
+}
+
 # Check whether the profile is a symlink to the given source.
 #
 # @param {string} Path   - Profile path to inspect.
@@ -575,6 +614,8 @@ function Complete-Bootstrap {
         Write-Host "==> Linked $link -> $source"
     }
     if (-not (Test-ProfileLinked -Path $link -Source $source)) { throw "Profile symlink verification failed." }
+
+    Link-SharedSkills
 
     $state = @{ status = 'complete'; finishedAt = (Get-Date).ToString('o'); profile = $link }
     if ($script:UpdateCheckResult) { $state.windowsUpdate = $script:UpdateCheckResult }

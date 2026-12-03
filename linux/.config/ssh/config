@@ -1,4 +1,4 @@
-# ~/.config/ssh/config — linked from linux/arch/.config/ssh/config
+# ~/.config/ssh/config — checked out from the repo's linux/.config/ssh/config
 #
 # OpenSSH has no XDG support: it reads ~/.ssh/config, which the dotfiles
 # stage writes as a one-line shim that includes this file.

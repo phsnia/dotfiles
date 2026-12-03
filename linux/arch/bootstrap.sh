@@ -16,8 +16,9 @@ set -Eeuo pipefail
 # Directories
 
 readonly DOTFILES_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+readonly REPO_DIR="$(cd -- "$DOTFILES_DIR/../.." && pwd)"
 readonly CONFIG_DIR="$HOME/.config"
-readonly DOTFILES_CONFIG="$DOTFILES_DIR/.config"
+readonly DOTFILES_REPO="$HOME/.dotfiles"
 readonly PACKAGES_FILE="$DOTFILES_DIR/packages.txt"
 
 # Polkit mount rule is written for this user (override with POLKIT_USER).
@@ -193,48 +194,82 @@ system() {
 
 # --- Dotfiles ---
 
-# Symlink $1 to $2, backing up an existing real path to "$2.bak" first.
-# A plain `ln -sfn` refuses to replace an existing directory.
+# Home-relative paths tracked by the bare dotfiles repo.
 #
-# @param {string} src  - Source path to link from.
-# @param {string} dest - Destination link path.
 # @example
-#   link_config "$DOTFILES_DIR/.bashrc" "$HOME/.bashrc"
-link_config() {
-    local src="$1" dest="$2"
-
-    if [[ -e "$dest" && ! -L "$dest" ]]; then
-        step 1 "Backing up existing $dest -> $dest.bak"
-        mv "$dest" "$dest.bak"
-    fi
-
-    ln -sTfn "$src" "$dest"
+#   dotfiles_paths
+dotfiles_paths() {
+    git --git-dir="$DOTFILES_REPO" --work-tree="$HOME" \
+        ls-tree -r --name-only HEAD
 }
 
-# Symlink dotfiles config directories and .bashrc into $HOME.
+# Remove symlinks left by the old link-based install.
+#
+# @example
+#   remove_legacy_links
+remove_legacy_links() {
+    local path target
+    for path in "$HOME/.bashrc" "$HOME"/.config/*; do
+        [[ -L "$path" ]] || continue
+        target="$(readlink -f "$path")"
+        if [[ "$target" == "$REPO_DIR"/* ]]; then
+            step 1 "Removing old symlink $path"
+            rm -f "$path"
+        fi
+    done
+}
+
+# Back up real files that the checkout would overwrite.
+#
+# @example
+#   backup_existing_dotfiles
+backup_existing_dotfiles() {
+    local rel dest
+    while IFS= read -r rel; do
+        dest="$HOME/$rel"
+        [[ -L "$dest" ]] && { rm -f "$dest"; continue; }
+        [[ -e "$dest" ]] || continue
+        git --git-dir="$DOTFILES_REPO" --work-tree="$HOME" \
+            diff --quiet HEAD -- "$rel" && continue
+        step 1 "Backing up existing $dest -> $dest.bak"
+        mv "$dest" "$dest.bak"
+    done < <(dotfiles_paths)
+}
+
+# Install .bashrc and .config from a bare repo with $HOME as the work tree.
 #
 # @example
 #   dotfiles
 dotfiles() {
-    info "Linking dotfiles..."
+    info "Installing dotfiles (git bare)..."
 
-    link_config "$DOTFILES_DIR/.bashrc" "$HOME/.bashrc"
+    if [[ ! -d "$DOTFILES_REPO" ]]; then
+        local tree commit origin
+        tree="$({ git -C "$REPO_DIR" ls-tree HEAD:linux .bashrc .config
+                  git -C "$REPO_DIR" ls-tree HEAD:shared
+                } | git -C "$REPO_DIR" mktree)"
+        commit="$(git -C "$REPO_DIR" -c user.name=dotfiles \
+            -c user.email=dotfiles@localhost commit-tree "$tree" -m dotfiles)"
+        git -c init.defaultBranch=main init --bare "$DOTFILES_REPO"
+        git --git-dir="$DOTFILES_REPO" fetch --quiet "$REPO_DIR" "$commit"
+        git --git-dir="$DOTFILES_REPO" update-ref refs/heads/main "$commit"
+        origin="$(git -C "$REPO_DIR" remote get-url origin 2>/dev/null || true)"
+        [[ -n "$origin" ]] && git --git-dir="$DOTFILES_REPO" remote add origin "$origin"
+    fi
 
-    mkdir -p "$CONFIG_DIR"
-    local -a CONFIGS=(
-        i3
-        alacritty
-        git
-        tmux
-        ssh
-    )
-    for config in "${CONFIGS[@]}"; do
-        link_config "$DOTFILES_CONFIG/$config" "$CONFIG_DIR/$config"
-    done
+    git --git-dir="$DOTFILES_REPO" --work-tree="$HOME" config status.showUntrackedFiles no
+    printf '%s\n' \
+        '.config/git/local' '.config/git/.env' '.config/ssh/local' \
+        '.config/opencode/service.json' '.config/opencode/*.pre-*' \
+        '.claude/skills/synced' \
+        >"$DOTFILES_REPO/info/exclude"
 
-    # ~/.ssh cannot be replaced wholesale (private keys live there), and ssh
-    # has no XDG support, so point ~/.ssh/config at the linked config with a
-    # one-line include instead of symlinking the directory.
+    remove_legacy_links
+    backup_existing_dotfiles
+    git --git-dir="$DOTFILES_REPO" --work-tree="$HOME" checkout -f
+
+    # ~/.ssh cannot be checked out wholesale (private keys live there), and ssh
+    # has no XDG support, so point ~/.ssh/config at the checked-out config.
     mkdir -p "$HOME/.ssh"
     chmod 700 "$HOME/.ssh"
 
@@ -254,7 +289,7 @@ dotfiles() {
         install -m 600 "$CONFIG_DIR/ssh/local.example" "$CONFIG_DIR/ssh/local"
     fi
 
-    success "Dotfiles linked."
+    success "Dotfiles installed."
 }
 
 # --- Polkit ---

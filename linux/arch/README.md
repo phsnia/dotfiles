@@ -2,51 +2,74 @@
 
 Dotfiles and installer for an Arch Linux (i3 / Xorg) setup.
 
-`bootstrap.sh` installs packages and configures the system, then links the
-configs in `.config/` into `~/.config`. See `ARCHITECTURE.md` for the flow.
+`bootstrap.sh` installs packages and configures the system, then installs
+`linux/.bashrc`, `linux/.config/` and `shared/.claude/skills/` with a bare git
+repo whose work tree is `$HOME`. No symlinks are created. See
+`arch-architecture.md` for the flow.
+
+Only Claude Code skills are shared between Linux and Windows; Claude settings,
+credentials and agents stay local (`~/.claude`).
 
 ## Structure
 
 ```text
-arch
-├── .bashrc
-├── .config
-│   ├── alacritty
-│   │   ├── alacritty.toml
-│   │   └── README.md
-│   ├── git
-│   │   ├── .env.example
-│   │   ├── config
-│   │   └── README.md
-│   ├── i3
-│   │   └── config
-│   ├── rofi
-│   │   └── config.rasi
-│   ├── ssh
-│   │   ├── config
-│   │   ├── local.example
-│   │   └── README.md
-│   ├── tealdeer
-│   │   ├── config.toml
-│   │   └── pages
-│   │       ├── cheat.page.md
-│   │       ├── gitc.page.md
-│   │       └── sshc.page.md
-│   └── tmux
-│       └── tmux.conf
-├── .gitignore
-├── ARCHITECTURE.md
-├── bootstrap.sh
-├── packages.txt
-└── README.md
+dotfiles/
+├── shared
+│   └── .claude
+│       └── skills
+│           ├── auditor/
+│           ├── ba/
+│           ├── graphify/
+│           ├── implement/
+│           ├── implementor/
+│           ├── planner/
+│           └── refactor/
+└── linux
+    ├── .bashrc
+    ├── .config
+    │   ├── alacritty
+    │   │   ├── alacritty.toml
+    │   │   └── README.md
+    │   ├── git
+    │   │   ├── .env.example
+    │   │   ├── config
+    │   │   └── README.md
+    │   ├── i3
+    │   │   └── config
+    │   ├── opencode
+    │   │   ├── opencode.json
+    │   │   ├── cli.json
+    │   │   ├── agents/
+    │   │   ├── commands/
+    │   │   ├── plugins/
+    │   │   └── skills/
+    │   ├── rofi
+    │   │   └── config.rasi
+    │   ├── ssh
+    │   │   ├── config
+    │   │   ├── local.example
+    │   │   └── README.md
+    │   ├── tealdeer
+    │   │   ├── config.toml
+    │   │   └── pages
+    │   │       ├── cheat.page.md
+    │   │       ├── gitc.page.md
+    │   │       └── sshc.page.md
+    │   └── tmux
+    │       └── tmux.conf
+    └── arch
+        ├── arch-architecture.md
+        ├── bootstrap.sh
+        ├── packages.txt
+        └── README.md
 ```
 
 ## Scripts
 
 | File | Purpose |
 | --- | --- |
-| `bootstrap.sh` | Install packages and link dotfiles. Run as a normal user (it uses `sudo` internally). |
-| `ARCHITECTURE.md` | Mermaid flowchart of `bootstrap.sh`. |
+| `bootstrap.sh` | Install packages and dotfiles. Run as a normal user (it uses `sudo` internally). |
+| `arch-architecture.md` | Mermaid flowchart of `bootstrap.sh`. |
 
 ```bash
 ./bootstrap.sh                 # run all stages
@@ -73,20 +96,38 @@ installed grouped by manager, in file order. To add or remove a package, edit
 `packages.txt`; no script changes are needed.
 
 Steps that are not package installs stay in `bootstrap.sh`: building `yay`,
-enabling `ly` and Docker, Comic Mono download, timezone, dotfile links, and
-the polkit rule.
+enabling `ly` and Docker, Comic Mono download, timezone, the bare dotfiles
+checkout, and the polkit rule.
 
 ## Configs
 
 | Directory | Purpose |
 | --- | --- |
-| `alacritty/` | Terminal emulator |
-| `git/` | git config and credential setup (see `git/README.md`) |
-| `i3/` | Window manager |
-| `rofi/` | Application launcher |
-| `ssh/` | ssh config and include shim (see `ssh/README.md`) |
-| `tealdeer/` | tldr client config and custom pages |
-| `tmux/` | Terminal multiplexer |
+| `shared/.claude/skills/` | Claude Code skills, shared by Linux and Windows |
+| `linux/.config/alacritty/` | Terminal emulator |
+| `linux/.config/git/` | git config and credential setup (see `git/README.md`) |
+| `linux/.config/i3/` | Window manager |
+| `linux/.config/opencode/` | OpenCode agents, commands, skills and plugins |
+| `linux/.config/rofi/` | Application launcher |
+| `linux/.config/ssh/` | ssh config and include shim (see `ssh/README.md`) |
+| `linux/.config/tealdeer/` | tldr client config and custom pages |
+| `linux/.config/tmux/` | Terminal multiplexer |
+
+## Managing
+
+The stage keeps a bare repo at `~/.dotfiles` with `$HOME` as its work tree and
+checks out only `.bashrc`, `.config/` and `.claude/skills/`:
+
+```bash
+alias dotfiles='git --git-dir=$HOME/.dotfiles --work-tree=$HOME'
+dotfiles status
+dotfiles add .bashrc .config .claude/skills
+dotfiles commit -m "..."
+```
+
+On Windows, `win/bootstrap.ps1` links each `shared/.claude/skills/<name>` into
+`%USERPROFILE%\.claude\skills\<name>` (existing real directories are backed up
+to `.bak`). Claude settings, credentials and agents are not shared.
 
 ## Machine-local (gitignored)
 
@@ -95,6 +136,9 @@ These never leave the machine:
 - `.config/git/.env` — git credentials (template: `.env.example`)
 - `.config/git/local` — git identity
 - `.config/ssh/local` — ssh hosts and identities (template: `local.example`)
+- `.config/opencode/service.json` — OpenCode server password
+- `.claude/` — Claude Code settings, credentials and agents (only `skills/` is shared)
+- `.claude/skills/synced/` — generated skill cache
 
 The `dotfiles` stage also writes a `~/.ssh/config` include shim and seeds
 `~/.config/ssh/local` from `local.example` when missing.

@@ -4,7 +4,7 @@
 
 File involved:
 
-- `/home/phng/dotfiles/linux/arch/.config/Thunar/uca.xml`
+- `~/.config/Thunar/uca.xml`
 - Runtime: Thunar custom action "Open Terminal Here"
 - Runtime command currently used:
   `exo-open --working-directory %f --launch TerminalEmulator`

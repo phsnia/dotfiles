@@ -1,6 +1,6 @@
 # ssh config
 
-Shared ssh configuration. The directory is symlinked to `~/.config/ssh` by
+Shared ssh configuration, checked out to `~/.config/ssh` by
 `linux/arch/bootstrap.sh` (the `dotfiles` stage).
 
 OpenSSH has **no** XDG support — it only ever reads `~/.ssh/config`. That is

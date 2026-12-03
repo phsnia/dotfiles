@@ -21,3 +21,23 @@ __pycache__/
 .venv/
 
 .plans/
+
+# Machine-local dotfiles (checked out from linux/.config/)
+linux/.config/git/local
+linux/.config/git/.env
+linux/.config/ssh/local
+linux/.config/Thunar/
+linux/.config/pulse/
+linux/.config/dconf/
+linux/.config/Google/
+linux/.config/BraveSoftware/
+linux/.config/go/
+linux/.config/ibus/*
+linux/.config/autostart/
+linux/.config/mimeapps.list
+linux/.config/service.json
+
+# Agent runtime / secrets (never tracked)
+linux/.config/opencode/service.json
+linux/.config/opencode/*.pre-*
+shared/.claude/skills/synced/
