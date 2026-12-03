@@ -760,11 +760,14 @@ Describe "bootstrap (Pester)" {
         }
 
         It "skips when already linked" {
+            [System.IO.Directory]::CreateDirectory($script:AgentsSrc) | Out-Null
             Mock -CommandName Get-Item -MockWith { [pscustomobject]@{ LinkType = 'SymbolicLink'; Target = @($script:AgentsSrc) } }
             Mock -CommandName New-Item -MockWith { }
 
             Link-Agents -Source $script:AgentsSrc -Destination $script:AgentsDest
 
+            # Get-Item proves the link check ran; New-Item proves it skipped.
+            Assert-MockCalled Get-Item -Times 1 -Exactly -Scope It
             Assert-MockCalled New-Item -Times 0 -Exactly -Scope It
         }
 
