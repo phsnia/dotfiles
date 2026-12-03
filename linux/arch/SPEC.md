@@ -244,8 +244,7 @@ linux/arch/
 ├── bootstrap.sh      # Single entry point — all logic
 ├── packages.txt      # Declarative package registry
 ├── SPEC.md           # This document
-├── README.md         # Usage guide
-└── Doxyfile          # Doxygen config (for bash doc generation)
+└── README.md         # Usage guide
 ```
 
 ### Design Decisions
