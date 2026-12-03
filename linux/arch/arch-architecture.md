@@ -28,7 +28,7 @@ flowchart TD
     subgraph BOOTSTRAP["2. Bootstrap (config)"]
         direction TB
         SYSTEM["system — timezone + NTP"]
-        DOTFILES["dotfiles — link ~/.bashrc, ~/.config/* and shared ~/.claude/skills/*"]
+        DOTFILES["dotfiles — source ~/.bashrc, link ~/.config/* and shared ~/.claude/skills/*"]
         POLKIT["polkit — udiskie mount rules<br/>packages.txt [polkit]"]
         SYSTEM --> DOTFILES --> POLKIT
     end

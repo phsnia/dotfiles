@@ -3,3 +3,8 @@ size = 15.0
 
 [font.normal]
 family = "Comic Mono"
+
+[[keyboard.bindings]]
+key = "Return"
+mods = "Shift"
+chars = "\u001B\r"

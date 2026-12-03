@@ -2,9 +2,9 @@
 
 Dotfiles and installer for an Arch Linux (i3 / Xorg) setup.
 
-`bootstrap.sh` installs packages and configures the system, then links
-`linux/.bashrc`, `linux/.config/` and `shared/.claude/skills/` into `$HOME`.
-See `arch-architecture.md` for the flow.
+`bootstrap.sh` installs packages and configures the system, then sources
+`linux/.bashrc` from a stub and links `linux/.config/` and
+`shared/.claude/skills/` into `$HOME`. See `arch-architecture.md` for the flow.
 
 Only Claude Code skills are shared between Linux and Windows; Claude settings,
 credentials and agents stay local (`~/.claude`).
@@ -114,8 +114,9 @@ and the polkit rule.
 
 ## Managing
 
-`~/.bashrc` and `~/.config/<name>` are symlinks into this repo. Edit them
-normally (or edit `linux/.config/...` directly), then commit in `dotfiles/`:
+`~/.config/<name>` is a symlink into this repo, so edit those normally.
+`~/.bashrc` is a generated stub that sources `linux/.bashrc`; edit the repo
+file, not the stub. Then commit in `dotfiles/`:
 
 ```bash
 cd ~/dotfiles

@@ -7,3 +7,4 @@
 - [Documentation](docs/)
   - [Configuring fonts](docs/configuring-font.md)
   - [Shared folder](docs/shared-folder.md)
+  - [Ovis with OpenCode](docs/ovis-opencode.md)
