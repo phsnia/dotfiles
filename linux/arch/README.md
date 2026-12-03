@@ -2,10 +2,9 @@
 
 Dotfiles and installer for an Arch Linux (i3 / Xorg) setup.
 
-`bootstrap.sh` installs packages and configures the system, then installs
-`linux/.bashrc`, `linux/.config/` and `shared/.claude/skills/` with a bare git
-repo whose work tree is `$HOME`. No symlinks are created. See
-`arch-architecture.md` for the flow.
+`bootstrap.sh` installs packages and configures the system, then links
+`linux/.bashrc`, `linux/.config/` and `shared/.claude/skills/` into `$HOME`.
+See `arch-architecture.md` for the flow.
 
 Only Claude Code skills are shared between Linux and Windows; Claude settings,
 credentials and agents stay local (`~/.claude`).
@@ -96,8 +95,8 @@ installed grouped by manager, in file order. To add or remove a package, edit
 `packages.txt`; no script changes are needed.
 
 Steps that are not package installs stay in `bootstrap.sh`: building `yay`,
-enabling `ly` and Docker, Comic Mono download, timezone, the bare dotfiles
-checkout, and the polkit rule.
+enabling `ly` and Docker, Comic Mono download, timezone, linking the dotfiles,
+and the polkit rule.
 
 ## Configs
 
@@ -115,27 +114,23 @@ checkout, and the polkit rule.
 
 ## Managing
 
-After installation, **`~/.dotfiles` is the source of truth** for these files,
-not the installer checkout. The bare repo at `~/.dotfiles` uses `$HOME` as its
-work tree and tracks only `.bashrc`, `.config/` and `.claude/skills/`:
+`~/.bashrc` and `~/.config/<name>` are symlinks into this repo. Edit them
+normally (or edit `linux/.config/...` directly), then commit in `dotfiles/`:
 
 ```bash
-alias dotfiles='git --git-dir=$HOME/.dotfiles --work-tree=$HOME'
-dotfiles status
-dotfiles add .bashrc .config .claude/skills
-dotfiles commit -m "..."
+cd ~/dotfiles
+git status
+git add linux/.config/alacritty/alacritty.toml
+git commit -m "..."
 ```
 
-Edit files under `~/.config` (not `linux/.config` in the installer checkout)
-and commit them with the alias above. Re-running `bootstrap.sh dotfiles` does
-**not** sync changes back from the installer repo and does not reseed an
-existing `~/.dotfiles`; its commit history is preserved. The checkout is
-forced, so tracked files modified in `$HOME` are first backed up as `.bak`
-(ignored files are left alone). The bare repo is a one-way snapshot of the
-installer and is not pushed back to its `origin`.
+Re-running `bootstrap.sh dotfiles` re-creates the links. If a destination
+already exists and differs from the repo, it is backed up to `.bak` before
+linking. Machine-local files live inside the linked directories but stay
+gitignored.
 
-If `~/.dotfiles` already exists but is not a git repository, the stage stops
-with an error instead of overwriting it.
+Each `shared/.claude/skills/<name>` is linked to `~/.claude/skills/<name>`.
+Claude settings, credentials and agents stay local.
 
 On Windows, `win/bootstrap.ps1` links each `shared/.claude/skills/<name>` into
 `%USERPROFILE%\.claude\skills\<name>` (existing real directories are backed up
@@ -155,8 +150,6 @@ These never leave the machine:
 The `dotfiles` stage also writes a `~/.ssh/config` include shim and seeds
 `~/.config/ssh/local` from `local.example` when missing.
 
-When upgrading from the old symlink-based install, the stage copies
-`.config/git/local`, `.config/git/.env` and `.config/ssh/local` out of the
-legacy links before removing them, then restores them after the checkout with
-mode `600`. The `ssh/local` seed only runs if migration did not provide a real
-file.
+Because `~/.config` is linked into this repo, these files physically live under
+`linux/.config/` (for example `linux/.config/git/.env`) but remain gitignored.
+Keep mode `600`; never commit them.

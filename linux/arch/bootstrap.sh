@@ -18,18 +18,9 @@ set -Eeuo pipefail
 readonly DOTFILES_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 readonly REPO_DIR="$(cd -- "$DOTFILES_DIR/../.." && pwd)"
 readonly CONFIG_DIR="$HOME/.config"
-readonly DOTFILES_REPO="$HOME/.dotfiles"
+readonly DOTFILES_CONFIG="$REPO_DIR/linux/.config"
+readonly SHARED_SKILLS="$REPO_DIR/shared/.claude/skills"
 readonly PACKAGES_FILE="$DOTFILES_DIR/packages.txt"
-
-# Machine-local files exposed through the old symlinked config directories.
-# The dotfiles stage copies them aside before removing the links and restores
-# them after the bare checkout.
-readonly MIGRATE_DIR="$HOME/.dotfiles-migrate"
-readonly -a LOCAL_PATHS=(
-    .config/git/local
-    .config/git/.env
-    .config/ssh/local
-)
 
 # Polkit mount rule is written for this user (override with POLKIT_USER).
 readonly POLKIT_USER="${POLKIT_USER:-phng}"
@@ -204,126 +195,67 @@ system() {
 
 # --- Dotfiles ---
 
-# Home-relative paths tracked by the bare dotfiles repo.
+# Symlink $src to $dest. An existing real path is removed only when it already
+# matches the source; otherwise it is backed up to "$dest.bak" first.
 #
+# @param {string} src  - Source path to link from.
+# @param {string} dest - Destination link path.
 # @example
-#   dotfiles_paths
-dotfiles_paths() {
-    git --git-dir="$DOTFILES_REPO" --work-tree="$HOME" \
-        ls-tree -r --name-only HEAD
-}
+#   link_config "$REPO_DIR/linux/.bashrc" "$HOME/.bashrc"
+link_config() {
+    local src="$1" dest="$2"
 
-# Remove symlinks left by the old link-based install.
-#
-# @example
-#   remove_legacy_links
-remove_legacy_links() {
-    local path target canonical
-    for path in "$HOME/.bashrc" "$HOME"/.config/*; do
-        [[ -L "$path" ]] || continue
-        # Read the raw target first: old links point at repository paths that
-        # may already be gone, and `readlink -f` returns non-zero (fatal under
-        # `set -e`) when a component of a dangling target does not exist.
-        target="$(readlink "$path" || true)"
-        if [[ "$target" != "$REPO_DIR"/* ]]; then
-            canonical="$(readlink -f "$path" 2>/dev/null || true)"
-            [[ -n "$canonical" && "$canonical" == "$REPO_DIR"/* ]] && target="$canonical"
-        fi
-        if [[ "$target" == "$REPO_DIR"/* ]]; then
-            step 1 "Removing old symlink $path"
-            rm -f "$path"
-        fi
-    done
-}
+    if [[ -L "$dest" ]]; then
+        rm -f "$dest"
+    elif [[ -d "$src" && -d "$dest" ]]; then
+        diff -rq "$src" "$dest" &>/dev/null && rm -rf "$dest"
+    elif [[ -e "$dest" ]] && cmp -s "$src" "$dest"; then
+        rm -f "$dest"
+    fi
 
-# Copy machine-local files out of legacy symlinked config directories.
-#
-# `install` follows symlinks, so this reads the real file before the link is
-# removed. Files stay in MIGRATE_DIR until restore_local_files runs.
-#
-# @example
-#   migrate_local_files
-migrate_local_files() {
-    local rel
-    for rel in "${LOCAL_PATHS[@]}"; do
-        [[ -f "$HOME/$rel" ]] || continue
-        step 1 "Migrating $HOME/$rel"
-        install -D -m 600 "$HOME/$rel" "$MIGRATE_DIR/$rel"
-    done
-}
-
-# Move migrated machine-local files back after the bare checkout.
-#
-# Never overwrites a file that already exists at the destination.
-#
-# @example
-#   restore_local_files
-restore_local_files() {
-    local rel
-    for rel in "${LOCAL_PATHS[@]}"; do
-        [[ -f "$MIGRATE_DIR/$rel" && ! -e "$HOME/$rel" ]] || continue
-        step 1 "Restoring $HOME/$rel"
-        install -D -m 600 "$MIGRATE_DIR/$rel" "$HOME/$rel"
-    done
-    rm -rf "$MIGRATE_DIR"
-}
-
-# Back up real files that the checkout would overwrite.
-#
-# @example
-#   backup_existing_dotfiles
-backup_existing_dotfiles() {
-    local rel dest
-    while IFS= read -r rel; do
-        dest="$HOME/$rel"
-        [[ -L "$dest" ]] && { rm -f "$dest"; continue; }
-        [[ -e "$dest" ]] || continue
-        git --git-dir="$DOTFILES_REPO" --work-tree="$HOME" \
-            diff --quiet HEAD -- "$rel" && continue
+    if [[ -e "$dest" || -L "$dest" ]]; then
         step 1 "Backing up existing $dest -> $dest.bak"
         mv "$dest" "$dest.bak"
-    done < <(dotfiles_paths)
+    fi
+
+    ln -sTfn "$src" "$dest"
 }
 
-# Install .bashrc and .config from a bare repo with $HOME as the work tree.
+# Link .bashrc, configs and shared Claude skills into $HOME.
 #
 # @example
 #   dotfiles
 dotfiles() {
-    info "Installing dotfiles (git bare)..."
+    info "Linking dotfiles..."
 
-    if [[ ! -e "$DOTFILES_REPO" ]]; then
-        local tree commit origin
-        tree="$({ git -C "$REPO_DIR" ls-tree HEAD:linux .bashrc .config
-                  git -C "$REPO_DIR" ls-tree HEAD:shared
-                } | git -C "$REPO_DIR" mktree)"
-        commit="$(git -C "$REPO_DIR" -c user.name=dotfiles \
-            -c user.email=dotfiles@localhost commit-tree "$tree" -m dotfiles)"
-        git -c init.defaultBranch=main init --bare "$DOTFILES_REPO"
-        git --git-dir="$DOTFILES_REPO" fetch --quiet "$REPO_DIR" "$commit"
-        git --git-dir="$DOTFILES_REPO" update-ref refs/heads/main "$commit"
-        origin="$(git -C "$REPO_DIR" remote get-url origin 2>/dev/null || true)"
-        [[ -n "$origin" ]] && git --git-dir="$DOTFILES_REPO" remote add origin "$origin"
-    elif ! git --git-dir="$DOTFILES_REPO" rev-parse --git-dir &>/dev/null; then
-        error "$DOTFILES_REPO exists but is not a git repo"
-        exit 1
-    fi
+    link_config "$REPO_DIR/linux/.bashrc" "$HOME/.bashrc"
 
-    git --git-dir="$DOTFILES_REPO" --work-tree="$HOME" config status.showUntrackedFiles no
-    printf '%s\n' \
-        '.config/git/local' '.config/git/.env' '.config/ssh/local' \
-        '.config/opencode/service.json' '.config/opencode/*.pre-*' \
-        '.claude/skills/synced' \
-        >"$DOTFILES_REPO/info/exclude"
+    mkdir -p "$CONFIG_DIR"
+    local -a CONFIGS=(
+        alacritty
+        git
+        i3
+        opencode
+        rofi
+        ssh
+        tealdeer
+        tmux
+    )
+    local config
+    for config in "${CONFIGS[@]}"; do
+        link_config "$DOTFILES_CONFIG/$config" "$CONFIG_DIR/$config"
+    done
 
-    migrate_local_files
-    remove_legacy_links
-    backup_existing_dotfiles
-    git --git-dir="$DOTFILES_REPO" --work-tree="$HOME" checkout -f
-    restore_local_files
+    # Share Claude Code skills only; settings, agents and credentials stay local.
+    mkdir -p "$HOME/.claude/skills"
+    local src
+    for src in "$SHARED_SKILLS"/*; do
+        [[ -d "$src" ]] || continue
+        link_config "$src" "$HOME/.claude/skills/${src##*/}"
+    done
 
-    # ~/.ssh cannot be checked out wholesale (private keys live there), and ssh
-    # has no XDG support, so point ~/.ssh/config at the checked-out config.
+    # ~/.ssh cannot be linked wholesale (private keys live there), and ssh has
+    # no XDG support, so point ~/.ssh/config at the linked config.
     mkdir -p "$HOME/.ssh"
     chmod 700 "$HOME/.ssh"
 
@@ -343,7 +275,7 @@ dotfiles() {
         install -m 600 "$CONFIG_DIR/ssh/local.example" "$CONFIG_DIR/ssh/local"
     fi
 
-    success "Dotfiles installed."
+    success "Dotfiles linked."
 }
 
 # --- Polkit ---
