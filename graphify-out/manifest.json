@@ -1,0 +1,284 @@
+{
+  "bash-tui/kernel/core.sh": {
+    "mtime": 1795597495.8391142,
+    "seen": 1796290535.0064132,
+    "ast_hash": "0cd493fc5cea230fb38f890e99f09f57",
+    "semantic_hash": "0cd493fc5cea230fb38f890e99f09f57"
+  },
+  "bash-tui/main.sh": {
+    "mtime": 1795597495.8391142,
+    "seen": 1796290535.0064132,
+    "ast_hash": "252c9f07060d96a09c07913e86cc767b",
+    "semantic_hash": "252c9f07060d96a09c07913e86cc767b"
+  },
+  "bash-tui/modules/files.sh": {
+    "mtime": 1795597495.8391142,
+    "seen": 1796290535.0064132,
+    "ast_hash": "f4c2cc7af2ec4b7d72ee0a2d758c9a15",
+    "semantic_hash": "f4c2cc7af2ec4b7d72ee0a2d758c9a15"
+  },
+  "bash-tui/modules/network.sh": {
+    "mtime": 1795597495.8391142,
+    "seen": 1796290535.0064132,
+    "ast_hash": "0ed847a191bf0726a5da2b20e2aff90e",
+    "semantic_hash": "0ed847a191bf0726a5da2b20e2aff90e"
+  },
+  "bash-tui/modules/settings.sh": {
+    "mtime": 1795597495.8391142,
+    "seen": 1796290535.0064132,
+    "ast_hash": "5a4483883aa839db2b61ae03c83101dd",
+    "semantic_hash": "5a4483883aa839db2b61ae03c83101dd"
+  },
+  "bash-tui/modules/system.sh": {
+    "mtime": 1795597495.840114,
+    "seen": 1796290535.0064132,
+    "ast_hash": "5e12a2c2d27289ef0029dc52248e3c48",
+    "semantic_hash": "5e12a2c2d27289ef0029dc52248e3c48"
+  },
+  "bash-tui/plugins/enum.sh": {
+    "mtime": 1795597495.840114,
+    "seen": 1796290535.0064132,
+    "ast_hash": "5f687997d69cb0a2c9c1698f3542d2b7",
+    "semantic_hash": "5f687997d69cb0a2c9c1698f3542d2b7"
+  },
+  "bash-tui/plugins/input.sh": {
+    "mtime": 1795597495.840114,
+    "seen": 1796290535.0064132,
+    "ast_hash": "eed3f9c3d7e22568c8227d6afb23390d",
+    "semantic_hash": "eed3f9c3d7e22568c8227d6afb23390d"
+  },
+  "bash-tui/plugins/menu.sh": {
+    "mtime": 1795597495.840114,
+    "seen": 1796290535.0064132,
+    "ast_hash": "0b00c4e9b4415c9a5b4b02cfc7847937",
+    "semantic_hash": "0b00c4e9b4415c9a5b4b02cfc7847937"
+  },
+  "bash-tui/plugins/ui.sh": {
+    "mtime": 1795597495.840114,
+    "seen": 1796290535.0064132,
+    "ast_hash": "26041d82e773aebbd053bb9ec9343e28",
+    "semantic_hash": "26041d82e773aebbd053bb9ec9343e28"
+  },
+  "bash-tui/plugins/utils.sh": {
+    "mtime": 1795597495.840114,
+    "seen": 1796290535.0064132,
+    "ast_hash": "dfd7ae202dca9fe115d418699e059ec9",
+    "semantic_hash": "dfd7ae202dca9fe115d418699e059ec9"
+  },
+  "bash-tui/tests/check.sh": {
+    "mtime": 1795597495.840114,
+    "seen": 1796290535.0064132,
+    "ast_hash": "f3bbba010917d2a5c51a61146e41c8ab",
+    "semantic_hash": "f3bbba010917d2a5c51a61146e41c8ab"
+  },
+  "bash-tui/tests/unit.sh": {
+    "mtime": 1795597495.8411143,
+    "seen": 1796290535.0064132,
+    "ast_hash": "d9b9ad004d97b43b7f6f6686c0f9aae1",
+    "semantic_hash": "d9b9ad004d97b43b7f6f6686c0f9aae1"
+  },
+  "demo/fastapi/app_config.yaml": {
+    "mtime": 1795597495.8411143,
+    "seen": 1796290535.0064132,
+    "ast_hash": "1082688874d5d3a99fd2dfb13511d236",
+    "semantic_hash": "1082688874d5d3a99fd2dfb13511d236"
+  },
+  "demo/fastapi/main.py": {
+    "mtime": 1795597495.8411143,
+    "seen": 1796290535.0064132,
+    "ast_hash": "36e4bc04ea844a329603aa0bb67d41a3",
+    "semantic_hash": "36e4bc04ea844a329603aa0bb67d41a3"
+  },
+  "demo/go/go.mod": {
+    "mtime": 1795597495.856128,
+    "seen": 1796290535.0064132,
+    "ast_hash": "4c8e373d36e34725168211f8cf714b59",
+    "semantic_hash": "4c8e373d36e34725168211f8cf714b59"
+  },
+  "demo/go/src/main.go": {
+    "mtime": 1795597495.856128,
+    "seen": 1796290535.0064132,
+    "ast_hash": "bd6d000e352e49d6bd7f2c887c7e0ae9",
+    "semantic_hash": "bd6d000e352e49d6bd7f2c887c7e0ae9"
+  },
+  "demo/php/public/index.php": {
+    "mtime": 1795597495.8571253,
+    "seen": 1796290535.0064132,
+    "ast_hash": "fc19179bc481a30f14d803904f68fbf4",
+    "semantic_hash": "fc19179bc481a30f14d803904f68fbf4"
+  },
+  "demo/python/src/lain.py": {
+    "mtime": 1795597495.8571253,
+    "seen": 1796290535.0064132,
+    "ast_hash": "3e03fb33caad280f46c8e84bad212776",
+    "semantic_hash": "3e03fb33caad280f46c8e84bad212776"
+  },
+  "docker/demo/nodejs/dockerize.sh": {
+    "mtime": 1795597495.8581142,
+    "seen": 1796290535.0064132,
+    "ast_hash": "a5ceafc4974395c52dab5d00ba8e9423",
+    "semantic_hash": "a5ceafc4974395c52dab5d00ba8e9423"
+  },
+  "docker/demo/nodejs/server.ts": {
+    "mtime": 1795597495.8581142,
+    "seen": 1796290535.0064132,
+    "ast_hash": "6b737a8f8e5c28c7b514fcc64d760121",
+    "semantic_hash": "6b737a8f8e5c28c7b514fcc64d760121"
+  },
+  "docker/docker-compose.yml": {
+    "mtime": 1796279130.9975922,
+    "seen": 1796290535.0064132,
+    "ast_hash": "5f73508b7d6c6f70e54e4a8a8be66a0c",
+    "semantic_hash": "5f73508b7d6c6f70e54e4a8a8be66a0c"
+  },
+  "docker/zocker.sh": {
+    "mtime": 1795597495.8601143,
+    "seen": 1796290535.0064132,
+    "ast_hash": "cc941ca949396863908aacd9c3ddcdee",
+    "semantic_hash": "cc941ca949396863908aacd9c3ddcdee"
+  },
+  "doxygen/demo.sh": {
+    "mtime": 1795597495.8751223,
+    "seen": 1796290535.0064132,
+    "ast_hash": "df42386c8dccd508998028a41cc0d1c4",
+    "semantic_hash": "df42386c8dccd508998028a41cc0d1c4"
+  },
+  "doxygen/gen-md.sh": {
+    "mtime": 1795597495.8751223,
+    "seen": 1796290535.0064132,
+    "ast_hash": "e41bebb6233d59351e2b8b56d1a04548",
+    "semantic_hash": "e41bebb6233d59351e2b8b56d1a04548"
+  },
+  "doxygen/gen.sh": {
+    "mtime": 1795597495.8751223,
+    "seen": 1796290535.0064132,
+    "ast_hash": "47b1e688532d0bd42d4ff0a595dbc1a4",
+    "semantic_hash": "47b1e688532d0bd42d4ff0a595dbc1a4"
+  },
+  "doxygen/sh2doxy.py": {
+    "mtime": 1795597495.876114,
+    "seen": 1796290535.0064132,
+    "ast_hash": "958f777a3ed695e690a32fb5e2d230cb",
+    "semantic_hash": "958f777a3ed695e690a32fb5e2d230cb"
+  },
+  "linux/.config/opencode/cli.json": {
+    "mtime": 1796279130.998592,
+    "seen": 1796290535.0064132,
+    "ast_hash": "11a7a098a2da27870c9346619f5f2259",
+    "semantic_hash": "11a7a098a2da27870c9346619f5f2259"
+  },
+  "linux/.config/opencode/herdr-opencode/tui.js": {
+    "mtime": 1796279131.0010924,
+    "seen": 1796290535.0064132,
+    "ast_hash": "2a2528c4b426271c5b40951673859ae1",
+    "semantic_hash": "2a2528c4b426271c5b40951673859ae1"
+  },
+  "linux/.config/opencode/herdr-tui-session.js": {
+    "mtime": 1796279131.0015922,
+    "seen": 1796290535.0064132,
+    "ast_hash": "2f2c75af2b6becf4ae10a188715d9eaf",
+    "semantic_hash": "2f2c75af2b6becf4ae10a188715d9eaf"
+  },
+  "linux/.config/opencode/opencode.json": {
+    "mtime": 1796271549.5838923,
+    "seen": 1796290535.0064132,
+    "ast_hash": "e57cd1c8a8a2f5d995998e26d2412543",
+    "semantic_hash": "e57cd1c8a8a2f5d995998e26d2412543"
+  },
+  "linux/.config/opencode/plugins/graphify.js": {
+    "mtime": 1796271549.7106895,
+    "seen": 1796290535.0064132,
+    "ast_hash": "d7e5fcae24d0febea00a1554288bcf83",
+    "semantic_hash": "d7e5fcae24d0febea00a1554288bcf83"
+  },
+  "linux/.config/opencode/plugins/herdr-agent-state.js": {
+    "mtime": 1796279131.0020916,
+    "seen": 1796290535.0064132,
+    "ast_hash": "ca619496bcb8078901ab5a1b9a7b21dc",
+    "semantic_hash": "ca619496bcb8078901ab5a1b9a7b21dc"
+  },
+  "linux/arch/bootstrap.sh": {
+    "mtime": 1796288198.3062184,
+    "seen": 1796290535.0064132,
+    "ast_hash": "b91d23cda7819744015d42274b9e742c",
+    "semantic_hash": "b91d23cda7819744015d42274b9e742c"
+  },
+  "linux/debian/i3/startup.sh": {
+    "mtime": 1795597495.8831143,
+    "seen": 1796290535.0064132,
+    "ast_hash": "fe3a5002f2acef5dffa13a907074881b",
+    "semantic_hash": "fe3a5002f2acef5dffa13a907074881b"
+  },
+  "linux/debian/i3/utils.sh": {
+    "mtime": 1795597495.8831143,
+    "seen": 1796290535.0064132,
+    "ast_hash": "1ff33cab47f8c9200abad4994515510a",
+    "semantic_hash": "1ff33cab47f8c9200abad4994515510a"
+  },
+  "linux/debian/insta.sh": {
+    "mtime": 1795597495.8831143,
+    "seen": 1796290535.0064132,
+    "ast_hash": "b5cec8974b111e88eca4cd92978a8c63",
+    "semantic_hash": "b5cec8974b111e88eca4cd92978a8c63"
+  },
+  "linux/debian/polybar/volume.sh": {
+    "mtime": 1795597495.8841224,
+    "seen": 1796290535.0064132,
+    "ast_hash": "99acaf50186c6ff62ddab5eb5c0b9d20",
+    "semantic_hash": "99acaf50186c6ff62ddab5eb5c0b9d20"
+  },
+  "linux/debian/polybar/wifi.sh": {
+    "mtime": 1795597495.885114,
+    "seen": 1796290535.0064132,
+    "ast_hash": "2cf8bdb11cdfa2cb61cd187d80b229b9",
+    "semantic_hash": "2cf8bdb11cdfa2cb61cd187d80b229b9"
+  },
+  "win/Microsoft.PowerShell_profile.ps1": {
+    "mtime": 1795962075.5614848,
+    "seen": 1796290535.0064132,
+    "ast_hash": "25a964b6e3894d1d6268a7f0fb15381f",
+    "semantic_hash": "25a964b6e3894d1d6268a7f0fb15381f"
+  },
+  "win/bootstrap.ps1": {
+    "mtime": 1796288216.9311688,
+    "seen": 1796290535.0064132,
+    "ast_hash": "b645e3e245da272218904aa101ce0cb0",
+    "semantic_hash": "b645e3e245da272218904aa101ce0cb0"
+  },
+  "win/install-software.ps1": {
+    "mtime": 1795597495.8861148,
+    "seen": 1796290535.0064132,
+    "ast_hash": "9113dbe91830d8d8ec32cdb1fc8d3bd2",
+    "semantic_hash": "9113dbe91830d8d8ec32cdb1fc8d3bd2"
+  },
+  "win/lib/ame-cli.ps1": {
+    "mtime": 1795597495.8871226,
+    "seen": 1796290535.0064132,
+    "ast_hash": "a2025ba5c93c2fb4c472ca1a4b382933",
+    "semantic_hash": "a2025ba5c93c2fb4c472ca1a4b382933"
+  },
+  "win/lib/common.ps1": {
+    "mtime": 1795597495.8871226,
+    "seen": 1796290535.0064132,
+    "ast_hash": "37ce54b20886a75167c56d2fc5653c64",
+    "semantic_hash": "37ce54b20886a75167c56d2fc5653c64"
+  },
+  "win/tests/Bootstrap.Tests.ps1": {
+    "mtime": 1796288255.1684215,
+    "seen": 1796290535.0064132,
+    "ast_hash": "b2caa76f4584dbf2aa0493cf4b63bc9a",
+    "semantic_hash": "b2caa76f4584dbf2aa0493cf4b63bc9a"
+  },
+  "win/tests/Defender.Tests.ps1": {
+    "mtime": 1795597495.890114,
+    "seen": 1796290535.0064132,
+    "ast_hash": "dbbc63001d6a63b8f7ea097fa858c40e",
+    "semantic_hash": "dbbc63001d6a63b8f7ea097fa858c40e"
+  },
+  "win/tests/InstallSoftware.Tests.ps1": {
+    "mtime": 1795597495.890114,
+    "seen": 1796290535.0064132,
+    "ast_hash": "50ab85bd01bc3f94955964f7de0050a4",
+    "semantic_hash": "50ab85bd01bc3f94955964f7de0050a4"
+  }
+}

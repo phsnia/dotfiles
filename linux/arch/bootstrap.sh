@@ -195,8 +195,19 @@ system() {
 
 # --- Dotfiles ---
 
+# Map a destination under $HOME to its path under ~/.dotfiles-backups.
+backup_path() {
+    local dest="$1" rel
+    if [[ "$dest" == "$HOME"/* ]]; then
+        rel="${dest#"$HOME"/}"
+    else
+        rel="${dest##*/}"   # outside $HOME: fall back to the leaf name
+    fi
+    printf '%s\n' "$HOME/.dotfiles-backups/$rel.bak"
+}
+
 # Symlink $src to $dest. An existing real path is removed only when it already
-# matches the source; otherwise it is backed up to "$dest.bak" first.
+# matches the source; otherwise it is backed up under ~/.dotfiles-backups first.
 #
 # @param {string} src  - Source path to link from.
 # @param {string} dest - Destination link path.
@@ -214,8 +225,12 @@ link_config() {
     fi
 
     if [[ -e "$dest" || -L "$dest" ]]; then
-        step 1 "Backing up existing $dest -> $dest.bak"
-        mv "$dest" "$dest.bak"
+        local backup
+        backup="$(backup_path "$dest")"
+        step 1 "Backing up existing $dest -> $backup"
+        mkdir -p "$(dirname "$backup")"
+        rm -rf "$backup"
+        mv "$dest" "$backup"
     fi
 
     ln -sTfn "$src" "$dest"
@@ -237,8 +252,12 @@ write_bashrc_stub() {
     elif [[ -f "$dest" ]] && grep -qF "$marker" "$dest"; then
         return 0
     elif [[ -e "$dest" ]]; then
-        step 1 "Backing up existing $dest -> $dest.bak"
-        mv "$dest" "$dest.bak"
+        local backup
+        backup="$(backup_path "$dest")"
+        step 1 "Backing up existing $dest -> $backup"
+        mkdir -p "$(dirname "$backup")"
+        rm -rf "$backup"
+        mv "$dest" "$backup"
     fi
 
     printf '%s\n%s\n' "$marker" \

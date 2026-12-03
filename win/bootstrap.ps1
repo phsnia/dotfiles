@@ -545,6 +545,21 @@ function Invoke-Drivers {
 
 # --- Profile -----------------------------------------------------------------
 
+# Map a path under home to its copy under the dotfiles backup root.
+function Get-BackupPath {
+    param(
+        [Parameter(Mandatory)][string]$Path,
+        [string]$HomeRoot = $env:USERPROFILE,
+        [string]$BackupRoot = (Join-Path $env:USERPROFILE '.dotfiles-backups')
+    )
+    if ($Path.StartsWith($HomeRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+        $rel = $Path.Substring($HomeRoot.Length).TrimStart('\', '/')
+    } else {
+        $rel = Split-Path $Path -Leaf
+    }
+    Join-Path $BackupRoot ("$rel.bak")
+}
+
 # Link the shared Claude Code skills into %USERPROFILE%\.claude\skills.
 # Local-only skills (for example the generated synced/ cache) are left alone.
 #
@@ -572,7 +587,8 @@ function Link-SharedSkills {
             if ($item.LinkType -eq 'SymbolicLink') { Remove-Item -LiteralPath $dest -Force }
             else {
                 # Back up a real skill directory instead of deleting it.
-                $backup = "$dest.bak"
+                $backup = Get-BackupPath -Path $dest
+                New-Item -ItemType Directory -Path (Split-Path $backup -Parent) -Force | Out-Null
                 if (Test-Path $backup) { Remove-Item -LiteralPath $backup -Recurse -Force }
                 Move-Item -LiteralPath $dest -Destination $backup
                 Write-Host "==> Backed up $dest -> $backup"
@@ -599,7 +615,8 @@ function Link-Agents {
     if ($item -and $item.LinkType -eq 'SymbolicLink') {
         Remove-Item -LiteralPath $Destination -Force
     } elseif ($item) {
-        $backup = "$Destination.bak"
+        $backup = Get-BackupPath -Path $Destination
+        New-Item -ItemType Directory -Path (Split-Path $backup -Parent) -Force | Out-Null
         if (Test-Path $backup) { Remove-Item -LiteralPath $backup -Recurse -Force }
         Move-Item -LiteralPath $Destination -Destination $backup
         Write-Host "==> Backed up $Destination -> $backup"

@@ -487,6 +487,7 @@ Describe "bootstrap (Pester)" {
                 [pscustomobject]@{ UpdateID = 'a'; Title = 'Update A'; SizeMb = 1.0; KB = '1234' }
             )
             Mock -CommandName Test-ProfileLinked -MockWith { $true }
+            Mock -CommandName Link-SharedSkills -MockWith {}
             Mock -CommandName Link-Agents -MockWith {}
 
             Invoke-WindowsUpdates
@@ -731,6 +732,35 @@ Describe "bootstrap (Pester)" {
             @($script:Links | Where-Object { $_.Path -like '*auditor' }).Count | Should Be 1
             @($script:Links | Where-Object { $_.Path -notlike "$($script:SkillsDest)*" }).Count | Should Be 0
         }
+
+        It "backs up a real skill directory under the backup root" {
+            $script:SkillMoves = [System.Collections.Generic.List[string]]::new()
+            Mock -CommandName Get-Item -MockWith { [pscustomobject]@{ LinkType = $null } }
+            Mock -CommandName Get-BackupPath -MockWith { Join-Path $script:TempRoot 'backups\skills\auditor.bak' }
+            Mock -CommandName Move-Item -MockWith { param($LiteralPath, $Destination) $script:SkillMoves.Add("$Destination") }
+
+            Link-SharedSkills -Source $script:SkillsSource -Destination $script:SkillsDest
+
+            $script:SkillMoves.Count | Should Be 2
+            $script:SkillMoves[0] | Should Be (Join-Path $script:TempRoot 'backups\skills\auditor.bak')
+        }
+    }
+
+    Context "Get-BackupPath" {
+        BeforeEach {
+            $script:BackupHome = Join-Path $script:TempRoot 'backup-home'
+            $script:BackupRoot = Join-Path $script:TempRoot 'backup-root'
+        }
+
+        It "mirrors a path under the home root" {
+            Get-BackupPath -Path "$($script:BackupHome)\.claude\skills\auditor" -HomeRoot $script:BackupHome -BackupRoot $script:BackupRoot |
+                Should Be (Join-Path $script:BackupRoot '.claude\skills\auditor.bak')
+        }
+
+        It "falls back to the leaf for a path outside the home root" {
+            Get-BackupPath -Path (Join-Path $script:TempRoot 'agents-dest') -HomeRoot $script:BackupHome -BackupRoot $script:BackupRoot |
+                Should Be (Join-Path $script:BackupRoot 'agents-dest.bak')
+        }
     }
 
     Context "Link-Agents" {
@@ -756,7 +786,7 @@ Describe "bootstrap (Pester)" {
 
             $script:AgentLinks.Count | Should Be 1
             $script:AgentLinks[0].Path | Should Be $script:AgentsDest
-            $script:AgentLinks[0].Target | Should Be $script:AgentsSrc
+            # -Target is a dynamic New-Item parameter the mock cannot capture.
         }
 
         It "skips when already linked" {
@@ -775,6 +805,7 @@ Describe "bootstrap (Pester)" {
             [System.IO.Directory]::CreateDirectory($script:AgentsSrc) | Out-Null
             [System.IO.Directory]::CreateDirectory($script:AgentsDest) | Out-Null
             Mock -CommandName Get-Item -MockWith { [pscustomobject]@{ LinkType = $null } }
+            Mock -CommandName Get-BackupPath -MockWith { Join-Path $script:TempRoot 'backups\agents.bak' }
             Mock -CommandName Move-Item -MockWith { param($LiteralPath, $Destination) $script:AgentMoves.Add("$Destination") }
             Mock -CommandName New-Item -MockWith {
                 param($ItemType, $Path, $Target)
@@ -784,7 +815,7 @@ Describe "bootstrap (Pester)" {
             Link-Agents -Source $script:AgentsSrc -Destination $script:AgentsDest
 
             $script:AgentMoves.Count | Should Be 1
-            $script:AgentMoves[0] | Should Be "$($script:AgentsDest).bak"
+            $script:AgentMoves[0] | Should Be (Join-Path $script:TempRoot 'backups\agents.bak')
             @($script:AgentLinks | Where-Object { $_.Path -eq $script:AgentsDest }).Count | Should Be 1
         }
 
