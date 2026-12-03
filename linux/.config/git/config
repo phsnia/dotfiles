@@ -1,9 +1,8 @@
-[include]
-	path = local
 [init]
 	defaultBranch = main
 [credential]
 	helper = store --file=$HOME/.config/git/.env
-[user]
-	email = you@example.com
-	name = Your Name
+
+# Included last so the gitignored identity in local wins.
+[include]
+	path = local
