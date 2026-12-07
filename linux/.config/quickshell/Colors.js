@@ -1,0 +1,1 @@
+/home/phng/.config/color/generated/quickshell-colors.js

@@ -85,6 +85,5 @@ if ((reload)); then
     elif i3-msg -t get_version >/dev/null 2>&1; then
         i3-msg reload >/dev/null
     fi
-    # waybar re-reads config/style on SIGUSR2.
-    pkill -USR2 -x waybar 2>/dev/null || true
+    # quickshell hot-reloads on file change automatically.
 fi

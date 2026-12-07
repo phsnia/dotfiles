@@ -6,4 +6,4 @@ client.placeholder      @bg_dark@ @fg@ @bg_dark@ @bg_dark@
 
 output * bg @bg@ solid_color
 
-exec waybar -c ~/.config/waybar/config.jsonc -s ~/.config/color/generated/waybar.css
+exec env I3SOCK=$SWAYSOCK quickshell

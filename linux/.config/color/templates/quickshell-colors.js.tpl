@@ -1,0 +1,10 @@
+.pragma library
+var bg = "@bg@"
+var bg_dark = "@bg_dark@"
+var fg = "@fg@"
+var muted = "@muted@"
+var border = "@border@"
+var white = "@white@"
+var black = "@black@"
+var red = "@red@"
+var yellow = "@yellow@"
