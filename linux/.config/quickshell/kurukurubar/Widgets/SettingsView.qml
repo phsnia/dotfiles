@@ -25,7 +25,7 @@ Item {
         anchors.fill: parent
 
         Repeater {
-          model: ["Power", "Audio", "Kuru"]
+          model: ["Power", "Audio", "Network", "Kuru"]
 
           Item {
             id: tabRect
@@ -151,10 +151,19 @@ Item {
         }
       }
 
-      // network tab incomplete
-      // waiting for foxxed to impl the network stuff in quickshell
-      // too lazy to write a script on my own
-      // TODO: maybe write a script of my own?
+      Wid.NetworkTab {
+        Layout.fillHeight: true
+        Layout.fillWidth: true
+        opacity: visible ? 1 : 0
+
+        Behavior on opacity {
+          NumberAnimation {
+            duration: Dat.MaterialEasing.emphasizedAccelTime
+            easing.bezierCurve: Dat.MaterialEasing.emphasizedAccel
+          }
+        }
+      }
+
       Wid.KuruTweaksTab {
         opacity: visible ? 1 : 0
 

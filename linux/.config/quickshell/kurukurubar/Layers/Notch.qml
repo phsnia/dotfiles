@@ -15,7 +15,7 @@ WlrLayershell {
   anchors.top: true
   color: "transparent"
   exclusionMode: ExclusionMode.Ignore
-  focusable: false
+  keyboardFocus: WlrKeyboardFocus.OnDemand
   implicitHeight: screen.height * 0.65
   layer: WlrLayer.Top
   namespace: "rexies.notch.quickshell"

@@ -28,7 +28,7 @@ RowLayout {
       // stops ugly emptyness when there is no ~/.face.icon
       onStatusChanged: {
         if (faceIcon.status == Image.Error) {
-          source = Dat.Paths.getPath(faceIcon, "https://i.pinimg.com/736x/8e/56/1a/8e561a4d6d29e03a93f261eea13a6fe0.jpg");
+          source = Dat.Paths.assets + "face.jpg";
         }
       }
     }

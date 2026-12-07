@@ -86,6 +86,10 @@ RowLayout {
         radius: 20
       }
 
+      Wid.NetworkPill {
+        implicitHeight: 20
+      }
+
       Wid.BrightnessDot {
         implicitHeight: 20
         implicitWidth: 20

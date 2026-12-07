@@ -12,7 +12,7 @@ Item {
     anchors.fill: parent
     fillMode: Image.PreserveAspectFit
     playing: Mpris.players.values.length == 0
-    source: Dat.Paths.getPath(this, "https://media.tenor.com/JtofR661NDIAAAAi/honkai-star-rail-hsr.gif")
+    source: Dat.Paths.assets + "honkai-star-rail-hsr.gif"
   }
 
   Text {

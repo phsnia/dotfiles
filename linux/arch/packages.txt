@@ -28,14 +28,13 @@ drivers    pacman  vulkan-nouveau
 drivers    pacman  xf86-video-nouveau
 
 # --- utilities ---
-utilities  pacman  i3
 utilities  pacman  sway
 utilities  pacman  swaybg
 utilities  pacman  xorg-xwayland
 utilities  pacman  swayidle
 utilities  pacman  swaylock
 utilities  pacman  fuzzel
-utilities  pacman  waybar
+utilities  pacman  quickshell
 utilities  pacman  wl-clipboard
 utilities  pacman  grim
 utilities  pacman  slurp
@@ -83,6 +82,8 @@ fonts      pacman  noto-fonts
 fonts      pacman  noto-fonts-cjk
 fonts      pacman  noto-fonts-emoji
 fonts      pacman  noto-fonts-extra
+fonts      pacman  ttf-material-symbols-variable
+fonts      pacman  ttf-nerd-fonts-symbols
 fonts      pacman  ttf-dejavu
 fonts      pacman  ttf-liberation
 fonts      pacman  curl

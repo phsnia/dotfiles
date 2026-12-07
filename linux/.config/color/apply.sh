@@ -82,8 +82,6 @@ if ((reload)); then
     sock="${SWAYSOCK:-$(ls "${XDG_RUNTIME_DIR:-}"'/sway-ipc.'*.sock 2>/dev/null | head -n1)}"
     if [[ -n "$sock" ]] && swaymsg -s "$sock" -t get_version >/dev/null 2>&1; then
         swaymsg -s "$sock" reload >/dev/null
-    elif i3-msg -t get_version >/dev/null 2>&1; then
-        i3-msg reload >/dev/null
     fi
     # quickshell hot-reloads on file change automatically.
 fi
