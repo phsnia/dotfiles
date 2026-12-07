@@ -3,8 +3,8 @@
     "fontIcon": "Material Symbols Rounded",
     "fontNerd": "Symbols Nerd Fonts",
     "mousePsystem": false,
-    "reservedShell": false,
+    "reservedShell": true,
     "setWallpaper": true,
-    "wallFgLayer": true,
+    "wallFgLayer": false,
     "wallSrc": "file:///home/phng/dotfiles/imgs/bibi-da-one-gray.jpg"
 }

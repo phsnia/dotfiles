@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Services.Mpris
 
 import qs.Data as Dat
 
@@ -12,6 +13,7 @@ Singleton {
   readonly property Toplevel activeWindow: ToplevelManager.activeToplevel
   property string hostName: "KuruMi"
   property real mprisDotRotation: 0
+  readonly property var nowPlaying: Mpris.players.values.find(player => player.isPlaying) ?? null
   property bool notchHovered: false
 
   // experimental, not reallllyyy recommended

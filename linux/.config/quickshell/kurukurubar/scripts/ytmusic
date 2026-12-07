@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""ytmusic — YouTube Music search/playlist lookup for the Kuru bar.
+
+Usage:
+  ytmusic search <query>       -> JSON [{type,id,title,artist,duration}]
+  ytmusic tracks <playlistId>  -> JSON [{type,id,title,artist,duration}]
+
+Uses the unofficial ytmusicapi (works without login for public content).
+"""
+import json
+import sys
+
+from ytmusicapi import YTMusic
+
+
+def artist_names(item):
+    return ", ".join(a.get("name", "") for a in (item.get("artists") or []) if a.get("name"))
+
+
+def fmt(item):
+    return {
+        "type": item.get("resultType"),
+        "id": item.get("videoId") or item.get("playlistId") or item.get("browseId"),
+        "title": item.get("title") or "",
+        "artist": artist_names(item),
+        "duration": item.get("duration") or "",
+    }
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    yt = YTMusic()
+
+    if cmd == "search":
+        query = " ".join(sys.argv[2:]).strip()
+        if not query:
+            print("[]")
+            return
+        items = yt.search(query, limit=20)
+        out = [
+            fmt(i)
+            for i in items
+            if i.get("resultType") in ("song", "video", "playlist")
+        ]
+    elif cmd == "tracks":
+        tracks = yt.get_playlist(sys.argv[2], limit=100)["tracks"]
+        out = [fmt(t) for t in tracks if t.get("videoId")]
+        for entry in out:
+            entry["type"] = "song"
+    else:
+        print("usage: ytmusic search <query> | tracks <playlistId>", file=sys.stderr)
+        sys.exit(2)
+
+    print(json.dumps(out, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as e:  # network/API failures must not crash the bar
+        print("[]")
+        print(f"ytmusic: {type(e).__name__}: {e}", file=sys.stderr)
+        sys.exit(1)

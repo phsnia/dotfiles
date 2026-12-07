@@ -59,6 +59,36 @@ Rectangle {
     }
   }
 
+  // Track title overlaid on the album art
+  Rectangle {
+    id: artTitle
+
+    anchors.horizontalCenter: rect.horizontalCenter
+    anchors.top: rect.top
+    anchors.topMargin: imgDisk.y + 16
+    color: Dat.Colors.withAlpha(Dat.Colors.current.surface_container_low, 0.72)
+    height: 24
+    radius: 12
+    width: Math.min(artTitleText.implicitWidth + 24, rect.width - 60)
+    visible: rect.player.trackArtUrl.length > 0 && artTitleText.text.length > 0
+
+    Text {
+      id: artTitleText
+
+      anchors.fill: parent
+      anchors.leftMargin: 10
+      anchors.rightMargin: 10
+      color: Dat.Colors.current.primary
+      elide: Text.ElideRight
+      font.bold: true
+      font.family: Dat.Config.data.fontFamily
+      font.pointSize: 13
+      horizontalAlignment: Text.AlignHCenter
+      text: rect.player.trackTitle
+      verticalAlignment: Text.AlignVCenter
+    }
+  }
+
   MouseArea {
     id: diskMouseArea
 
@@ -125,6 +155,8 @@ Rectangle {
 
       Text {
         anchors.fill: parent
+        anchors.leftMargin: 24
+        anchors.rightMargin: 24
         color: Dat.Colors.current.primary
         elide: Text.ElideRight
         font.bold: true

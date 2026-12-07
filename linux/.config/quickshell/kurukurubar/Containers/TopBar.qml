@@ -28,6 +28,16 @@ RowLayout {
         implicitHeight: 20
         implicitWidth: 20
       }
+
+      Text {
+        Layout.maximumWidth: 160
+        color: Dat.Colors.current.secondary
+        elide: Text.ElideRight
+        font.pointSize: 10
+        font.family: Dat.Config.data.fontFamily
+        text: Dat.Globals.nowPlaying?.trackTitle ?? ""
+        visible: text.length > 0
+      }
     }
   }
 

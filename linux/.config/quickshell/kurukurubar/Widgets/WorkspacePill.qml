@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Hyprland
 import Quickshell.Wayland
 
 import qs.Data as Dat
@@ -43,14 +42,12 @@ Rectangle {
         color: Dat.Colors.current.on_primary
         font.pointSize: 10
         font.family: Dat.Config.data.fontFamily
-        text: Hyprland.focusedWorkspace?.id ?? Dat.MangoWC.currentWorkspace
+        text: Dat.Workspaces.currentWorkspace
       }
     }
 
     Text {
       id: windowNameText
-
-      readonly property Toplevel activeWindow: ToplevelManager.activeToplevel
 
       Layout.maximumWidth: 100
       color: Dat.Colors.current.on_primary_container
@@ -58,6 +55,7 @@ Rectangle {
       font.pointSize: 11
       font.family: Dat.Config.data.fontFamily
       text: Dat.Globals.actWinName
+      visible: !Dat.Globals.nowPlaying
     }
   }
 
@@ -74,8 +72,10 @@ Rectangle {
       }
     }
     onWheel: event => {
-      if (event.angleDelta.y < 0 || Hyprland.focusedWorkspace?.id > 1)
-        Hyprland.dispatch(`workspace r${event.angleDelta.y > 0 ? "-" : "+"}1`);
+      const next = Dat.Workspaces.currentWorkspace + (event.angleDelta.y > 0 ? -1 : 1);
+      if (next >= 1) {
+        Dat.Workspaces.setCurrentTag(next);
+      }
     }
   }
 }

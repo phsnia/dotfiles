@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import Quickshell.Hyprland
 import QtQuick.Layouts
 import QtQuick.Effects
 import QtQuick.Controls
@@ -118,7 +117,7 @@ Item {
 
                   Rectangle {
                     required property int index
-                    property int workspace: Hyprland.focusedWorkspace?.id ?? Dat.MangoWC.currentWorkspace
+                    property int workspace: Dat.Workspaces.currentWorkspace
 
                     Layout.fillHeight: true
                     Layout.fillWidth: true
@@ -128,7 +127,7 @@ Item {
                     Gen.MouseArea {
                       layerColor: Dat.Colors.current.primary
 
-                      onClicked: Hyprland.dispatch("workspace " + (parent.index + 1)) ?? Dat.MangoWC.setCurrentTag(parent.index + 1)
+                      onClicked: Dat.Workspaces.setCurrentTag(parent.index + 1)
                     }
                   }
                 }
