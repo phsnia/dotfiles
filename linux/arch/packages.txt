@@ -29,6 +29,17 @@ drivers    pacman  xf86-video-nouveau
 
 # --- utilities ---
 utilities  pacman  i3
+utilities  pacman  sway
+utilities  pacman  swaybg
+utilities  pacman  xorg-xwayland
+utilities  pacman  swayidle
+utilities  pacman  swaylock
+utilities  pacman  fuzzel
+utilities  pacman  waybar
+utilities  pacman  wl-clipboard
+utilities  pacman  grim
+utilities  pacman  slurp
+utilities  pacman  xdg-desktop-portal-wlr
 utilities  pacman  xorg-server
 utilities  pacman  xorg-xinit
 utilities  pacman  ly

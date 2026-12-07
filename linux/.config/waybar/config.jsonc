@@ -1,0 +1,46 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 24,
+  "spacing": 0,
+
+  "modules-left": ["sway/workspaces"],
+  "modules-center": ["sway/window"],
+  "modules-right": ["battery", "pulseaudio", "clock"],
+
+  "sway/workspaces": {
+    "format": "{name}",
+    "all-outputs": true,
+    "disable-scroll": true
+  },
+
+  "sway/window": {
+    "format": "{title}",
+    "max-length": 80,
+    "tooltip": false
+  },
+
+  "battery": {
+    "format": "[{capacity}% {icon}]",
+    "format-icons": ["◄", "◄", "◄", "◄", "●"],
+    "format-charging": "[{capacity}% ▲]",
+    "format-full": "[{capacity}% ●]",
+    "interval": 30,
+    "states": {
+      "warning": 20,
+      "critical": 10
+    }
+  },
+
+  "pulseaudio": {
+    "format": "[{volume}% ■■]",
+    "format-muted": "[muted ■■]",
+    "on-click": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+    "scroll-step": 5
+  },
+
+  "clock": {
+    "format": "[{:%H:%M}]",
+    "tooltip-format": "{:%a %d %b %Y}"
+  }
+}

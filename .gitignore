@@ -24,6 +24,7 @@ __pycache__/
 .plans/
 
 # Machine-local dotfiles (linked from linux/.config/)
+linux/.config/color/generated/
 linux/.config/git/local
 linux/.config/git/.env
 linux/.config/ssh/local

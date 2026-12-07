@@ -126,3 +126,16 @@ vtr() {
 if [[ -f "$HOME/.local/lib/str.sh" ]]; then
     source "$HOME/.local/lib/str.sh"
 fi
+
+# --- Colors ---
+# Re-render the palette only when the palette or a template changed;
+# apply.sh reloads sway itself.
+_color_output="$HOME/.config/color/generated/sway-colors.conf"
+_color_src="$(ls -t "$HOME"/.config/color/*.conf "$HOME"/.config/color/templates/* 2>/dev/null | head -n1)"
+if [[ -x "$HOME/.config/color/apply.sh" ]] &&
+   { [[ ! -e "$_color_output" ]] || [[ "$_color_src" -nt "$_color_output" ]]; }; then
+    "$HOME/.config/color/apply.sh"
+fi
+unset _color_output _color_src
+
+alias sway-reload='SWAYSOCK=$(ls /run/user/1000/sway-ipc.*.sock 2>/dev/null | head -1) swaymsg reload'

@@ -278,18 +278,23 @@ dotfiles() {
     mkdir -p "$CONFIG_DIR"
     local -a CONFIGS=(
         alacritty
+        color
         git
-        i3
         opencode
         rofi
         ssh
+        sway
         tealdeer
         tmux
+        waybar
     )
     local config
     for config in "${CONFIGS[@]}"; do
         link_config "$DOTFILES_CONFIG/$config" "$CONFIG_DIR/$config"
     done
+
+    # Render palette outputs before any session reads them.
+    "$DOTFILES_CONFIG/color/apply.sh" --no-reload
 
     # Share Claude Code skills only; settings, agents and credentials stay local.
     mkdir -p "$HOME/.claude/skills"
