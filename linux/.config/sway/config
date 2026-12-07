@@ -21,7 +21,7 @@ hide_edge_borders smart
 
 blur on
 blur_passes 2
-blur_radius 5
+blur_radius 1
 corner_radius 0
 shadows on
 shadow_blur_radius 10
@@ -171,4 +171,3 @@ mode "resize" {
 }
 
 bindsym $mod+r mode "resize"
-

@@ -1,5 +1,7 @@
 import QtQuick
+import QtQuick.Dialogs
 import QtQuick.Layouts
+import Quickshell
 
 import qs.Generics as Gen
 import qs.Data as Dat
@@ -45,6 +47,25 @@ Rectangle {
         onClicked: () => Dat.Config.data.setWallpaper = !Dat.Config.data.setWallpaper
       }
 
+      Rectangle {
+        Layout.fillWidth: true
+        color: Dat.Colors.current.surface_container
+        implicitHeight: 28
+        radius: 10
+
+        Text {
+          anchors.centerIn: parent
+          color: Dat.Colors.current.on_surface
+          text: "Choose Wallpaper…"
+        }
+
+        MouseArea {
+          anchors.fill: parent
+
+          onClicked: wallDialog.open()
+        }
+      }
+
       Gen.TweakToggle {
         Layout.fillWidth: true
         active: Dat.Config.data.wallFgLayer
@@ -64,5 +85,15 @@ Rectangle {
         }
       }
     }
+  }
+
+  FileDialog {
+    id: wallDialog
+
+    currentFolder: "file://" + Quickshell.env("HOME") + "/dotfiles/imgs"
+    nameFilters: ["Images (*.jpg *.jpeg *.png *.webp *.bmp)"]
+    title: "Choose Wallpaper"
+
+    onAccepted: Dat.Config.data.wallSrc = selectedFile
   }
 }

@@ -15,14 +15,7 @@ Singleton {
   }
 
   FileView {
-    path: {
-      const colors_location = (Quickshell.env("KURU_COLORS"));
-      if (colors_location) {
-        colors_location;
-      } else {
-        Dat.Paths.config + "/colors.json";
-      }
-    }
+    path: Quickshell.env("KURU_COLORS") || (Dat.Paths.config + "/colors.json")
     watchChanges: true
 
     onAdapterUpdated: writeAdapter()
@@ -77,6 +70,7 @@ Singleton {
           property string secondary_fixed: "#dee1f9"
           property string secondary_fixed_dim: "#c2c5dd"
           property string shadow: "#000000"
+          property string source_color: "#478185"
           property string surface: "#121318"
           property string surface_bright: "#38393f"
           property string surface_container: "#1e1f25"
@@ -86,6 +80,7 @@ Singleton {
           property string surface_container_lowest: "#0d0e13"
           property string surface_dim: "#121318"
           property string surface_tint: "#b6c4ff"
+          property string surface_variant: "#45464f"
           property string tertiary: "#e3bada"
           property string tertiary_container: "#5b3d57"
           property string tertiary_fixed: "#ffd7f5"
