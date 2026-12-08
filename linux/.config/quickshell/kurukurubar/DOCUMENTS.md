@@ -27,7 +27,7 @@ shell.qml
 │   └── Layers.Notch
 │       ├── Containers.TopBar
 │       ├── Containers.Primary
-│       │   ├── Widgets pages       (Home, Calendar, System, Music, Settings)
+│       │   ├── Widgets pages       (Home, Calendar, System, Music, Settings, Displays)
 │       │   └── Containers.KuruKuru
 │       └── notification surface
 │           ├── Containers.Popup
@@ -42,8 +42,8 @@ bar's collapsed/expanded/full-panel layout and notification surface.
 and brightness indicators. `Containers.Primary` combines the swipeable pages
 with the Kuru Kuru interaction.
 
-`Containers.CentralSwipable` hosts the five pages in this order: Home,
-Calendar, System, Music, Settings. `Data.Globals.swipeIndex` synchronizes its
+`Containers.CentralSwipable` hosts the six pages in this order: Home, Calendar,
+System, Music, Settings, Displays. `Data.Globals.swipeIndex` synchronizes its
 current page. Settings has its own Power, Audio, Network, and Kuru tabs,
 selected through `Data.Globals.settingsTabIndex`.
 
@@ -77,7 +77,7 @@ selected through `Data.Globals.settingsTabIndex`.
 | --- | --- |
 | `Containers.TopBar` | Arranges workspace, media, clock, audio, network, battery, brightness, and recording controls. |
 | `Containers.Primary` | Places the swipeable panel beside `Containers.KuruKuru`. |
-| `Containers.CentralSwipable` | Hosts and navigates the five main pages. |
+| `Containers.CentralSwipable` | Hosts and navigates the six main pages. |
 | `Containers.Popup` | Queues transient notification cards and manages their timeout. |
 | `Containers.Inbox` | Lists tracked notifications for the expanded notch. |
 | `Containers.LockScreenSurface` | Presents the wallpaper-backed PAM lock UI. |
@@ -103,7 +103,8 @@ selected through `Data.Globals.settingsTabIndex`.
 | `Widgets.AudioTab` | PipeWire node list using `Generics.AudioSlider`. |
 | `Widgets.NetworkTab` | Wi-Fi toggle, network list, password entry, and connection actions. |
 | `Widgets.KuruTweaksTab` | Toggles optional shell layers and wallpaper/foreground options. |
-| `Widgets.WorkspacePill` | Current workspace/window indicator and workspace navigation shortcut. |
+| `Widgets.DisplaysTab` | Sway output layout and configuration controls, hardware brightness, and Gammastep eye-mode/color-temperature controls. |
+| `Widgets.WorkspacePill` | Per-output workspace/window indicator and workspace navigation shortcut. |
 | `Widgets.TimePill` | Clock display and Calendar shortcut. |
 | `Widgets.AudioSwiper` | Sink/source volume and mute controls; shortcut to Audio settings. |
 | `Widgets.BatteryPill` | Battery state and power-profile indicator; shortcut to Power settings. |
@@ -137,7 +138,7 @@ The principal shared states are:
 | --- | --- |
 | `Data.Globals.notchState` | `COLLAPSED`, `EXPANDED`, `FULLY_EXPANDED`. |
 | `Data.Globals.notifState` | `HIDDEN`, `POPUP`, `INBOX`. |
-| `Data.Globals.swipeIndex` | Selected main page: 0 Home, 1 Calendar, 2 System, 3 Music, 4 Settings. |
+| `Data.Globals.swipeIndex` | Selected main page: 0 Home, 1 Calendar, 2 System, 3 Music, 4 Settings, 5 Displays. |
 | `Data.Globals.settingsTabIndex` | Selected Settings tab: 0 Power, 1 Audio, 2 Network, 3 Kuru. |
 
 ## Interaction and behavior
@@ -147,9 +148,12 @@ The principal shared states are:
 Each screen gets its own `Layers.Notch`. Its top `MouseArea` controls both
 hover and drag gestures:
 
-- Hovering the notch expands it to `EXPANDED`; leaving starts a one-second
+- When `notchHoverEnabled` is true (default), hovering the notch expands it to
+  `EXPANDED`; leaving starts a one-second
   grace period. When exclusive-shell mode is off it then collapses fully; when
   on, a full panel returns to `EXPANDED`, keeping the top bar visible.
+- Set `notchHoverEnabled` to false in `config.json` to disable hover-triggered
+  expansion/collapse; drag gestures and the top-bar arrow remain available.
 - Dragging down by more than the gesture threshold opens `FULLY_EXPANDED`.
   Dragging up returns to `EXPANDED`.
 - The small arrow in the top bar toggles between `EXPANDED` and
@@ -159,7 +163,7 @@ hover and drag gestures:
   its height and contents from that state. `notchScale` changes the sizing of
   selected UI elements, but does not change the state machine.
 
-The five main pages are hosted by a horizontal `SwipeView`. The page dots in
+The six main pages are hosted by a horizontal `SwipeView`. The page dots in
 `Containers.CentralSwipable` also select a page. Both paths synchronize the
 selected index with `Data.Globals.swipeIndex`. Selecting a new main page by
 clicking a status pill opens the full panel on that page; clicking the same
@@ -171,7 +175,7 @@ pill while already on its page closes the panel back to `EXPANDED`.
 
 | Control | Interaction |
 | --- | --- |
-| `Widgets.WorkspacePill` | Click opens the System page. Scrolling changes workspace number and dispatches through `Data.Workspaces`. |
+| `Widgets.WorkspacePill` | Shows the workspace for its output. Click opens the System page; scrolling changes workspace number for that output. |
 | `Widgets.MprisDot` | Click opens the Music page. It appears when an MPRIS player exists; its rotation follows playback activity. |
 | Track title | Display-only summary of the active MPRIS track. |
 | `Widgets.TimePill` | Click opens Calendar. |
@@ -227,10 +231,11 @@ The session dots call `Data.SessionActions.poweroff()`, `reboot()`, or
 `suspend()`.
 
 `Data.Workspaces` selects its event source based on the desktop environment:
-it watches `mmsg` for Mango, and subscribes to workspace events and reads the
-initial focused workspace with `swaymsg` otherwise. Its dispatch method uses
-the corresponding compositor command. On a Quickshell reload, it refreshes the
-focused workspace snapshot so the top-bar indicator does not remain stale.
+it watches `mmsg` for Mango, and subscribes to workspace, window, and output
+events with `swaymsg` otherwise. Sway snapshots update the focused workspace
+and each output's visible workspace, so each top-bar indicator shows the
+workspace for its own display. Its dispatch method uses the corresponding
+compositor command.
 
 #### Music
 
@@ -261,8 +266,27 @@ four panels:
   selecting an unknown network opens a password prompt. The panel supports
   connect, disconnect, forget, password visibility, and connection-failure
   feedback. Right-clicking a known network opens a Forget action.
-- **Kuru:** toggles exclusive-shell mode, mouse particles, wallpaper display,
-  and foreground extraction. The wallpaper chooser updates `wallSrc`.
+- **Kuru:** toggles exclusive-shell mode, notch hover, mouse particles,
+  wallpaper display, and foreground extraction. The wallpaper chooser updates
+  `wallSrc`.
+
+### Displays
+
+The Displays page is a top-level page in the `CentralSwipable` sidebar. Its
+Configure monitors button opens a separate dialog containing the Sway output
+layout and controls for mode, refresh rate, scale, position, transform, and
+enabled state. Output positions can be arranged by dragging the display cards;
+changes remain drafts until Apply. Output changes apply to the current Sway
+session and are not written to Sway's configuration file. Disabling an output
+requires confirmation and at least one display must remain enabled. Sway does
+not expose a primary-display or mirror toggle through this page. The dialog's
+buttons and form controls use reusable components under `Components/`. Its
+scrollable content and background are both included in the layer-shell input
+mask so controls receive pointer events.
+
+The page also adjusts hardware backlight brightness through `brightnessctl`
+(requires backlight write permission), toggles Gammastep eye comfort, and sets
+the active color temperature in Kelvin.
 
 ### Kuru Kuru interaction
 
@@ -378,9 +402,11 @@ available through their corresponding singleton properties.
 | `Data.NotifServer` | `dndEnabled`, `notifCount`, `notifications`, and `server`; `clearNotifs()`. |
 | `Data.Recording` | `running`; IPC: `record.start()`, `record.startArea(area)`, and `record.stop()`. |
 | `Data.SessionActions` | `idleInhibited`; `poweroff()`, `reboot()`, `suspend()`, and `toggleIdle()`. |
-| `Data.Workspaces` | `isMango`, `currentWorkspace`; `setCurrentTag(tag)`. |
+| `Data.Workspaces` | `isMango`, `currentWorkspace`, `workspacesByOutput`; `workspaceForOutput(outputName)`, `refreshSwayWorkspace()`, and `setCurrentTag(tag)`. |
 | `Data.Paths` | `config`, `cache`, `assets`; `urlToPath(url)`. |
-| `Data.Brightness` | `decrease()` and `increase()`. |
+| `Data.Displays` | `outputs`, `selectedOutputName`, `selectedOutput`, `applying`, `errorMessage`; `refresh()`, `selectOutput(name)`, and `applyOutput(...)` manage Sway outputs. |
+| `Data.Display` | `errorMessage`; `setEyeMode(enabled)` and `setTemperature(temperature)` control Gammastep. |
+| `Data.Brightness` | `percent`, `errorMessage`; `refresh()`, `setPercent(percent)`, `decrease()`, and `increase()` use `brightnessctl` for the hardware backlight. |
 | `Data.Clock` | `date` alias to the system clock date. |
 | `Data.Resources` | `cpu` and `mem` aliases; `uptime`. |
 | `Data.MaterialEasing` | Read-only standard/emphasized animation curves and their duration values. |
@@ -390,7 +416,8 @@ available through their corresponding singleton properties.
 watch their files for changes and write adapter updates back to disk.
 
 `Data.Config.data` currently defines `fontFamily`, `fontIcon`, `fontNerd`,
-`mousePsystem`, `reservedShell`, `setWallpaper`, `wallFgLayer`, and `wallSrc`.
+`mousePsystem`, `notchHoverEnabled`, `reservedShell`, `setWallpaper`, `wallFgLayer`, `wallSrc`,
+`displayEyeMode`, and `displayTemperature`.
 Its persisted defaults live in the source; settings are loaded from the
 `quickshell/kurukurubar` config directory.
 

@@ -1,8 +1,11 @@
 {
+    "displayEyeMode": true,
+    "displayTemperature": 3000,
     "fontFamily": "Comic Mono",
     "fontIcon": "Material Symbols Rounded",
     "fontNerd": "Symbols Nerd Font",
     "mousePsystem": false,
+    "notchHoverEnabled": false,
     "reservedShell": true,
     "setWallpaper": true,
     "wallFgLayer": false,

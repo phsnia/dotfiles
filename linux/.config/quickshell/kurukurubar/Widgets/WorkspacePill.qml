@@ -8,6 +8,8 @@ import qs.Generics as Gen
 Rectangle {
   id: root
 
+  property string outputName: ""
+
   clip: true
   color: Dat.Colors.current.primary_container
   height: 20
@@ -42,7 +44,7 @@ Rectangle {
         color: Dat.Colors.current.on_primary
         font.pointSize: 10
         font.family: Dat.Config.data.fontFamily
-        text: Dat.Workspaces.currentWorkspace
+        text: Dat.Workspaces.workspaceForOutput(root.outputName)
       }
     }
 
@@ -71,7 +73,8 @@ Rectangle {
       }
     }
     onWheel: event => {
-      const next = Dat.Workspaces.currentWorkspace + (event.angleDelta.y > 0 ? -1 : 1);
+      const current = Dat.Workspaces.workspaceForOutput(root.outputName);
+      const next = current + (event.angleDelta.y > 0 ? -1 : 1);
       if (next >= 1) {
         Dat.Workspaces.setCurrentTag(next);
       }

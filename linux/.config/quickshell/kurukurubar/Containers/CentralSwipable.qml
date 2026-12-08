@@ -8,6 +8,12 @@ import qs.Data as Dat
 import qs.Widgets as Wid
 
 Item {
+  id: root
+
+  readonly property Item monitorDialogInputRegion: displaysTab.monitorDialogInputRegion
+  readonly property Item monitorDialogContentInputRegion: displaysTab.monitorDialogContentInputRegion
+  readonly property Item disableDialogInputRegion: displaysTab.disableDialogInputRegion
+
   RowLayout {
     anchors.fill: parent
     spacing: 8
@@ -24,11 +30,11 @@ Item {
         id: tabCols
 
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 10
+        spacing: 6
         width: parent.width
 
         Repeater {
-          model: ["󰋜", "󰃭", "󱄅", "󰎇", "󰒓"]
+          model: ["󰋜", "󰃭", "󱄅", "󰎇", "󰒓", "󰍹"]
 
           Item {
             id: tabDot
@@ -156,6 +162,13 @@ Item {
         }
 
         Wid.SettingsView {
+          height: swipeRect.height
+          width: swipeRect.width
+        }
+
+        Wid.DisplaysTab {
+          id: displaysTab
+
           height: swipeRect.height
           width: swipeRect.width
         }

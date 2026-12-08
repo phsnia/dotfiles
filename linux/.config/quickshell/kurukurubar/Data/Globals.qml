@@ -78,6 +78,7 @@ Singleton {
   // 0 => Power
   // 1 => Audio
   // 2 => Network
+  // 3 => Kuru
   property int settingsTabIndex: 0
 
   // Central Panel SwipeView stuff
@@ -86,6 +87,7 @@ Singleton {
   // 2 => System
   // 3 => Mpris
   // 4 => SettingsView
+  // 5 => Displays
   property int swipeIndex: 0
 
   // fixes issue where bar starts collapsed when reserved shell is turned on

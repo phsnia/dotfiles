@@ -11,11 +11,20 @@ Singleton {
   readonly property string compositorName: isMango ? "Mango" : "Sway"
 
   property int currentWorkspace: 0
+  property var workspacesByOutput: ({})
 
   function refreshSwayWorkspace() {
     if (!root.isMango) {
-      swayWorkspaceSnapshot.running = true;
+      if (swayWorkspaceSnapshot.running) {
+        swayWorkspaceSnapshot.refreshPending = true;
+      } else {
+        swayWorkspaceSnapshot.running = true;
+      }
     }
+  }
+
+  function workspaceForOutput(outputName: string): int {
+    return root.workspacesByOutput[outputName] ?? root.currentWorkspace;
   }
 
   Component.onCompleted: refreshSwayWorkspace()
@@ -49,10 +58,26 @@ Singleton {
       onRead: line => {
         try {
           const event = JSON.parse(line);
-          // "empty" fires for the workspace being destroyed after switching away,
-          // and would overwrite the new focused workspace number.
           if (event.change !== "empty" && event.current) {
             root.currentWorkspace = event.current.num;
+          }
+          root.refreshSwayWorkspace();
+        } catch (e) {
+          // malformed/partial line, ignore
+        }
+      }
+    }
+  }
+
+  Process {
+    command: ["swaymsg", "-t", "subscribe", "-m", "[\"window\"]"]
+    running: !root.isMango
+
+    stdout: SplitParser {
+      onRead: line => {
+        try {
+          if (JSON.parse(line).change === "focus") {
+            root.refreshSwayWorkspace();
           }
         } catch (e) {
           // malformed/partial line, ignore
@@ -61,19 +86,45 @@ Singleton {
     }
   }
 
-  // sway doesn't emit an initial workspace event on subscribe; read it once.
+  Process {
+    command: ["swaymsg", "-t", "subscribe", "-m", "[\"output\"]"]
+    running: !root.isMango
+
+    stdout: SplitParser {
+      onRead: line => root.refreshSwayWorkspace()
+    }
+  }
+
   Process {
     id: swayWorkspaceSnapshot
 
+    property bool refreshPending: false
+
     command: ["swaymsg", "-t", "get_workspaces"]
     running: false
+
+    onExited: (exitCode, exitStatus) => {
+      if (refreshPending) {
+        refreshPending = false;
+        swayWorkspaceSnapshot.running = true;
+      }
+    }
 
     stdout: StdioCollector {
       waitForEnd: true
 
       onStreamFinished: {
         try {
-          const focused = JSON.parse(text).find(workspace => workspace.focused);
+          const workspaces = JSON.parse(text);
+          const byOutput = {};
+          const focused = workspaces.find(workspace => workspace.focused);
+          for (const workspace of workspaces) {
+            if (workspace.visible && workspace.output) {
+              byOutput[workspace.output] = workspace.num;
+            }
+          }
+
+          root.workspacesByOutput = byOutput;
           if (focused) {
             root.currentWorkspace = focused.num;
           }

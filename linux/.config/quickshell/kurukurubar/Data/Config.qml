@@ -28,9 +28,12 @@ Singleton {
       property string fontNerd: "Symbols Nerd Font"
       property bool mousePsystem: false
       property bool reservedShell: false
+      property bool notchHoverEnabled: true
       property bool setWallpaper: true
       property bool wallFgLayer: false
       property string wallSrc: Quickshell.env("HOME") + "/.config/background"
+      property bool displayEyeMode: false
+      property int displayTemperature: 4000
     }
   }
 

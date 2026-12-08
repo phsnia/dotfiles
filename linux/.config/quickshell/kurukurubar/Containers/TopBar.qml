@@ -5,7 +5,10 @@ import qs.Data as Dat
 import qs.Widgets as Wid
 
 RowLayout {
+  id: root
+
   property alias recordingButton: recordingDotButton
+  property string outputName: ""
 
   // Left
   Item {
@@ -23,6 +26,7 @@ RowLayout {
         Wid.WorkspacePill {
           Layout.leftMargin: 5
           Layout.fillWidth: false
+          outputName: root.outputName
         }
 
         Wid.RecordingDot {

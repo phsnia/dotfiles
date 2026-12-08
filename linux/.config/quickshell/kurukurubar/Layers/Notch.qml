@@ -28,11 +28,23 @@ WlrLayershell {
     }
 
     Region {
-      item: notificationRect
+      item: notificationRect.visible ? notificationRect : null
     }
 
     Region {
-      item: recordingMenu
+      item: recordingMenu.visible ? recordingMenu : null
+    }
+
+    Region {
+      item: expandedPane.monitorDialogInputRegion.visible ? expandedPane.monitorDialogInputRegion : null
+    }
+
+    Region {
+      item: expandedPane.monitorDialogContentInputRegion.visible ? expandedPane.monitorDialogContentInputRegion : null
+    }
+
+    Region {
+      item: expandedPane.disableDialogInputRegion.visible ? expandedPane.disableDialogInputRegion : null
     }
   }
 
@@ -247,6 +259,11 @@ WlrLayershell {
       property real velocity: 0
 
       function revealOrCollapse() {
+        if (!Dat.Config.data.notchHoverEnabled) {
+          collapseTimer.stop();
+          return;
+        }
+
         if (Dat.Globals.recordingMenuOpen) {
           collapseTimer.stop();
           return;
@@ -269,19 +286,31 @@ WlrLayershell {
       }
 
       anchors.fill: parent
-      hoverEnabled: true
+      hoverEnabled: Dat.Config.data.notchHoverEnabled
 
       Timer {
         id: collapseTimer
 
         interval: 1000
         onTriggered: {
-          if (!notchArea.containsMouse) {
+          if (Dat.Config.data.notchHoverEnabled && !notchArea.containsMouse) {
             if (Dat.Config.data.reservedShell && Dat.Globals.notchState == "FULLY_EXPANDED") {
               Dat.Globals.notchState = "EXPANDED";
             } else if (!Dat.Config.data.reservedShell && (Dat.Globals.notchState == "FULLY_EXPANDED" || Dat.Globals.notchState == "EXPANDED")) {
               Dat.Globals.notchState = "COLLAPSED";
             }
+          }
+        }
+      }
+
+      Connections {
+        target: Dat.Config.data
+
+        function onNotchHoverEnabledChanged() {
+          if (Dat.Config.data.notchHoverEnabled) {
+            notchArea.revealOrCollapse();
+          } else {
+            collapseTimer.stop();
           }
         }
       }
@@ -333,6 +362,7 @@ WlrLayershell {
           Layout.alignment: Qt.AlignTop
           Layout.fillWidth: true
           Layout.maximumHeight: notchRect.expandedHeight
+          outputName: notch.screen.name
           // makes collapse animation look a tiny bit neater
           Layout.minimumHeight: notchRect.expandedHeight - 10
         }
@@ -362,7 +392,9 @@ WlrLayershell {
     anchors.topMargin: 10
     color: Dat.Colors.current.surface
     radius: 20
-    state: Dat.Globals.notifState
+    state: Dat.Globals.notifState == "POPUP" && (!popupRect.currentNotif || popupRect.closed)
+      ? "HIDDEN"
+      : Dat.Globals.notifState
 
     states: [
       State {

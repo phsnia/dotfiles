@@ -33,6 +33,14 @@ Rectangle {
 
       Gen.TweakToggle {
         Layout.fillWidth: true
+        active: Dat.Config.data.notchHoverEnabled
+        text: "Notch Hover"
+
+        onClicked: () => Dat.Config.data.notchHoverEnabled = !Dat.Config.data.notchHoverEnabled
+      }
+
+      Gen.TweakToggle {
+        Layout.fillWidth: true
         active: Dat.Config.data.mousePsystem
         text: "Mouse Particles"
 
