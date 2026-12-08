@@ -48,14 +48,4 @@ Singleton {
       }
     });
   }
-  onActWinNameChanged: {
-    if (Dat.Config.data.reservedShell) {
-      return;
-    }
-    if (root.actWinName == "desktop" && root.notchState == "COLLAPSED") {
-      root.notchState = "EXPANDED";
-    } else if (root.notchState == "EXPANDED" && !root.notchHovered) {
-      root.notchState = "COLLAPSED";
-    }
-  }
 }

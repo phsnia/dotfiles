@@ -49,6 +49,7 @@ ShellRoot {
       Connections {
         function onReloadCompleted() {
           Quickshell.inhibitReloadPopup();
+          Dat.Workspaces.refreshSwayWorkspace();
         }
 
         function onReloadFailed() {

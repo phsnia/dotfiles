@@ -12,25 +12,35 @@ RowLayout {
 
     RowLayout {
       anchors.left: parent.left
+      anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
 
-      Wid.WorkspacePill {
-        Layout.leftMargin: 5
-      }
+      RowLayout {
+        spacing: 5
 
-      Wid.MprisDot {
-        implicitHeight: 20
-        implicitWidth: 20
-        radius: 20
-      }
+        Wid.WorkspacePill {
+          Layout.leftMargin: 5
+          Layout.fillWidth: false
+        }
 
-      Wid.RecordingDot {
-        implicitHeight: 20
-        implicitWidth: 20
+        Wid.CompositorPill {
+          Layout.fillWidth: false
+        }
+
+        Wid.MprisDot {
+          implicitHeight: 20
+          implicitWidth: 20
+          radius: 20
+        }
+
+        Wid.RecordingDot {
+          implicitHeight: 20
+          implicitWidth: 20
+        }
       }
 
       Text {
-        Layout.maximumWidth: 160
+        Layout.fillWidth: true
         color: Dat.Colors.current.secondary
         elide: Text.ElideRight
         font.pointSize: 10
@@ -44,9 +54,10 @@ RowLayout {
   // Center
   Item {
     Layout.fillHeight: true
-    Layout.fillWidth: true
+    implicitWidth: timePill.implicitWidth + 12
 
     Wid.TimePill {
+      id: timePill
     }
   }
 

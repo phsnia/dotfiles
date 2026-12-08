@@ -16,15 +16,16 @@ Rectangle {
       implicitHeight: this.implicitWidth
       implicitWidth: 28
 
-      Gen.MatIcon {
+      Text {
         id: trashIcon
 
         property bool clearable: Dat.NotifServer.notifCount > 0
 
         anchors.centerIn: parent
         color: (clearable) ? Dat.Colors.current.on_surface : Dat.Colors.current.on_surface_variant
-        fill: (clearable) ? 1 : 0
-        icon: "delete"
+        font.family: Dat.Config.data.fontNerd
+        font.pointSize: 12
+        text: "󰆴"
       }
 
       Gen.MouseArea {
@@ -36,38 +37,50 @@ Rectangle {
       }
     }
 
-    Gen.ToggleButton {
-      active: !Dat.NotifServer.dndEnabled
-      activeColor: Dat.Colors.current.secondary
-      activeIconColor: Dat.Colors.current.on_secondary
-      implicitHeight: this.implicitWidth
+    Rectangle {
+      color: (!Dat.NotifServer.dndEnabled) ? Dat.Colors.current.secondary : "transparent"
+      implicitHeight: 28
       implicitWidth: 28
-      radius: this.implicitWidth
+      radius: 14
 
-      icon {
-        icon: (this.active) ? "notifications_active" : "notifications_off"
+      Text {
+        id: dndIcon
+
+        anchors.centerIn: parent
+        color: (!Dat.NotifServer.dndEnabled) ? Dat.Colors.current.on_secondary : Dat.Colors.current.on_surface
+        font.family: Dat.Config.data.fontNerd
+        font.pointSize: 12
+        text: (!Dat.NotifServer.dndEnabled) ? "󰂚" : "󰂠"
       }
 
-      mArea {
+      Gen.MouseArea {
+        layerColor: dndIcon.color
+        layerRadius: 14
+
         onClicked: Dat.NotifServer.dndEnabled = !Dat.NotifServer.dndEnabled
       }
     }
 
-    Gen.ToggleButton {
-      id: idleButton
-
-      active: Dat.SessionActions.idleInhibited
-      activeColor: Dat.Colors.current.secondary
-      activeIconColor: Dat.Colors.current.on_secondary
-      implicitHeight: this.implicitWidth
+    Rectangle {
+      color: (Dat.SessionActions.idleInhibited) ? Dat.Colors.current.secondary : "transparent"
+      implicitHeight: 28
       implicitWidth: 28
-      radius: this.implicitWidth
+      radius: 14
 
-      icon {
-        icon: "coffee"
+      Text {
+        id: idleIcon
+
+        anchors.centerIn: parent
+        color: (Dat.SessionActions.idleInhibited) ? Dat.Colors.current.on_secondary : Dat.Colors.current.on_surface
+        font.family: Dat.Config.data.fontNerd
+        font.pointSize: 12
+        text: "󰅶"
       }
 
-      mArea {
+      Gen.MouseArea {
+        layerColor: idleIcon.color
+        layerRadius: 14
+
         onClicked: Dat.SessionActions.toggleIdle()
       }
     }

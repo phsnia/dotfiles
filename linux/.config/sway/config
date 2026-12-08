@@ -14,7 +14,10 @@ for_window [title=".*"] title_format ""
 titlebar_border_thickness 0
 titlebar_padding 0
 gaps inner 5
-gaps outer 5
+gaps outer 0
+gaps top 0
+exec_always swaymsg gaps outer all set 0
+exec_always swaymsg 'gaps top all set 0'
 smart_gaps off
 smart_borders on
 hide_edge_borders smart
@@ -30,7 +33,7 @@ include ~/.config/color/generated/sway-colors.conf
 
 # Autostart
 exec dex --autostart --environment sway
-exec swayidle -w timeout 300 'swaylock -f' before-sleep 'swaylock -f'
+exec swayidle -w timeout 1800 'swaylock -f' before-sleep 'swaylock -f'
 exec nm-applet
 exec lxqt-policykit-agent
 exec udiskie
@@ -49,6 +52,7 @@ floating_modifier $mod
 
 # start a terminal
 bindsym $mod+Return exec alacritty
+bindsym $mod+Shift+b exec quickshell --no-duplicate --path ~/.config/quickshell/kurukurubar
 
 # kill focused window
 bindsym $mod+Shift+q kill

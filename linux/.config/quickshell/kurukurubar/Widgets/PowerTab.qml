@@ -168,6 +168,7 @@ Rectangle {
               Text {
                 anchors.centerIn: parent
                 color: Dat.Colors.current.on_surface
+                font.family: Dat.Config.data.fontNerd
                 text: parent.modelData
               }
             }
@@ -192,6 +193,7 @@ Rectangle {
           Text {
             anchors.centerIn: parent
             color: Dat.Colors.current.on_primary
+            font.family: Dat.Config.data.fontNerd
             text: switch (PowerProfiles.profile) {
             case 0:
               "";

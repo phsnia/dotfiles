@@ -8,8 +8,17 @@ Singleton {
   id: root
 
   readonly property bool isMango: (Quickshell.env("XDG_CURRENT_DESKTOP") || "").includes("mango")
+  readonly property string compositorName: isMango ? "Mango" : "Sway"
 
   property int currentWorkspace: 0
+
+  function refreshSwayWorkspace() {
+    if (!root.isMango) {
+      swayWorkspaceSnapshot.running = true;
+    }
+  }
+
+  Component.onCompleted: refreshSwayWorkspace()
 
   // mango: all-tags is emitted on tag switches (focusing-client is not)
   Process {
@@ -54,8 +63,10 @@ Singleton {
 
   // sway doesn't emit an initial workspace event on subscribe; read it once.
   Process {
+    id: swayWorkspaceSnapshot
+
     command: ["swaymsg", "-t", "get_workspaces"]
-    running: !root.isMango
+    running: false
 
     stdout: StdioCollector {
       waitForEnd: true

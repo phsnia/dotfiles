@@ -101,6 +101,7 @@ Item {
           Layout.fillWidth: true
           Layout.leftMargin: 10
           color: Dat.Colors.current.on_surface
+          font.family: Dat.Config.data.fontNerd
           horizontalAlignment: Text.AlignRight
           text: (muted) ? "󰖁" : "󰕾"
           verticalAlignment: Text.AlignVCenter

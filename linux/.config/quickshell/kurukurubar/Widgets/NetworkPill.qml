@@ -75,11 +75,22 @@ Rectangle {
     }
 
     Gen.MouseArea {
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
         layerColor: Dat.Colors.current.tertiary
         layerRadius: 20
 
-        onClicked: {
-            Networking.wifiEnabled = !Networking.wifiEnabled
+        onClicked: mouse => {
+            if (mouse.button === Qt.RightButton) {
+                if (Dat.Globals.notchState === "FULLY_EXPANDED" && Dat.Globals.swipeIndex === 4 && Dat.Globals.settingsTabIndex === 2) {
+                    Dat.Globals.notchState = "EXPANDED"
+                } else {
+                    Dat.Globals.notchState = "FULLY_EXPANDED"
+                    Dat.Globals.swipeIndex = 4
+                    Dat.Globals.settingsTabIndex = 2
+                }
+            } else {
+                Networking.wifiEnabled = !Networking.wifiEnabled
+            }
         }
     }
 }

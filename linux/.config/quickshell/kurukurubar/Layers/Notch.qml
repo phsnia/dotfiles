@@ -243,28 +243,39 @@ WlrLayershell {
       property real velocity: 0
 
       function revealOrCollapse() {
-        // crucial for issue #37
-        // basically Do not attempt to change the notchState when the
-        // FULLY_EXPANDED to COLLAPSED transition is running this function
-        // is called both when containsMouse changes as well as when the
-        // aforementioned transition starts and stops running
+        // Avoid fighting the FULLY_EXPANDED to EXPANDED animation; this
+        // handler runs both on hover changes and transition start/end.
         if (fExpToExpTS.running) {
           return;
         }
 
-        if (Dat.Globals.notchState == "FULLY_EXPANDED" || Dat.Globals.actWinName == "desktop" || Dat.Config.data.reservedShell) {
-          return;
-        }
-
         if (notchArea.containsMouse) {
-          Dat.Globals.notchState = "EXPANDED";
-        } else {
-          Dat.Globals.notchState = "COLLAPSED";
+          collapseTimer.stop();
+          if (Dat.Globals.notchState == "COLLAPSED") {
+            Dat.Globals.notchState = "EXPANDED";
+          }
+        } else if (Dat.Globals.notchState == "FULLY_EXPANDED" || (Dat.Globals.notchState == "EXPANDED" && !Dat.Config.data.reservedShell)) {
+          collapseTimer.start();
         }
       }
 
       anchors.fill: parent
       hoverEnabled: true
+
+      Timer {
+        id: collapseTimer
+
+        interval: 1000
+        onTriggered: {
+          if (!notchArea.containsMouse) {
+            if (Dat.Config.data.reservedShell && Dat.Globals.notchState == "FULLY_EXPANDED") {
+              Dat.Globals.notchState = "EXPANDED";
+            } else if (!Dat.Config.data.reservedShell && (Dat.Globals.notchState == "FULLY_EXPANDED" || Dat.Globals.notchState == "EXPANDED")) {
+              Dat.Globals.notchState = "COLLAPSED";
+            }
+          }
+        }
+      }
 
       Component.onCompleted: fExpToExpTS.runningChanged.connect(notchArea.revealOrCollapse)
       onContainsMouseChanged: {

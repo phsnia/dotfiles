@@ -9,6 +9,15 @@ Singleton {
 
   property alias idleInhibited: persist.enabled
 
+  function leaveCompositor() {
+    const desktop = (Quickshell.env("XDG_CURRENT_DESKTOP") || "").toLowerCase();
+    if (desktop.includes("mango")) {
+      Quickshell.execDetached(["mmsg", "dispatch", "quit"]);
+    } else {
+      Quickshell.execDetached(["swaymsg", "exit"]);
+    }
+  }
+
   function poweroff() {
     Quickshell.execDetached(["poweroff"]);
   }

@@ -11,7 +11,7 @@ Rectangle {
   clip: true
   color: Dat.Colors.current.primary_container
   height: 20
-  implicitWidth: workRow.width + 8
+  implicitWidth: 20 + (windowNameText.visible ? workRow.spacing + windowNameText.implicitWidth + 8 : 0)
   radius: 20
 
   Behavior on implicitWidth {
@@ -49,7 +49,6 @@ Rectangle {
     Text {
       id: windowNameText
 
-      Layout.maximumWidth: 100
       color: Dat.Colors.current.on_primary_container
       elide: Text.ElideRight
       font.pointSize: 11

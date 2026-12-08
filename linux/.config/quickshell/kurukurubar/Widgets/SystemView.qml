@@ -90,16 +90,9 @@ Item {
               Layout.fillWidth: true
               Layout.topMargin: 20
 
-              Text {
-                id: hyprIcon
-
-                anchors.fill: parent
-                color: Dat.Colors.current.primary
-                font.pointSize: 32 * Dat.Globals.notchScale
-                font.family: Dat.Config.data.fontFamily
-                horizontalAlignment: Text.AlignHCenter
-                text: ""
-                verticalAlignment: Text.AlignVCenter
+              Wid.CompositorPill {
+                anchors.centerIn: parent
+                scale: Dat.Globals.notchScale
               }
             }
 
