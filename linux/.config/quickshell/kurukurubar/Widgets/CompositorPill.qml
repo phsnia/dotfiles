@@ -18,13 +18,6 @@ Rectangle {
     anchors.centerIn: parent
     spacing: 6
 
-    Rectangle {
-      color: Dat.Colors.current.primary
-      implicitHeight: 8
-      implicitWidth: 8
-      radius: 4
-    }
-
     Text {
       color: Dat.Colors.current.on_primary_container
       font.family: Dat.Config.data.fontFamily

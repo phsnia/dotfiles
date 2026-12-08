@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Mpris
 
@@ -15,6 +16,54 @@ Singleton {
   property real mprisDotRotation: 0
   readonly property var nowPlaying: Mpris.players.values.find(player => player.isPlaying) ?? null
   property bool notchHovered: false
+  property bool recordingMenuOpen: false
+  property bool obsRecording: false
+
+  function sendObsRequest(requestType: string) {
+    if (!obsStatusMonitor.running) {
+      console.error(`Cannot send OBS request ${requestType}: status monitor is not running`);
+      return;
+    }
+
+    obsStatusMonitor.write(`${JSON.stringify({ requestType })}\n`);
+  }
+
+  Process {
+    id: obsStatusMonitor
+
+    command: ["node", decodeURIComponent(Qt.resolvedUrl("ObsRecordStatus.mjs").toString().replace("file://", ""))]
+    running: true
+    stdinEnabled: true
+
+    onExited: {
+      root.obsRecording = false;
+      obsRestartTimer.start();
+    }
+
+    stdout: SplitParser {
+      onRead: line => {
+        try {
+          const status = JSON.parse(line);
+          if (typeof status.recording == "boolean") {
+            root.obsRecording = status.recording;
+          }
+        } catch (error) {
+          console.error(`Invalid OBS status: ${error}`);
+        }
+      }
+    }
+
+    stderr: SplitParser {
+      onRead: line => console.warn(`[OBS status] ${line}`)
+    }
+  }
+
+  Timer {
+    id: obsRestartTimer
+
+    interval: 5000
+    onTriggered: obsStatusMonitor.running = true
+  }
 
   // experimental, not reallllyyy recommended
   property real notchScale: 1

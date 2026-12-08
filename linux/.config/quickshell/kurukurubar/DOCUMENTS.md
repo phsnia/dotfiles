@@ -109,7 +109,7 @@ selected through `Data.Globals.settingsTabIndex`.
 | `Widgets.BatteryPill` | Battery state and power-profile indicator; shortcut to Power settings. |
 | `Widgets.NetworkPill` | Wi-Fi status and on/off toggle. |
 | `Widgets.BrightnessDot` | Brightness increase/decrease control. |
-| `Widgets.RecordingDot` | Recording-state indicator. |
+| `Widgets.RecordingDot` | Recording-state indicator and button; right-click opens Stream, Record, and OBS actions. |
 | `Widgets.NotifDots` | Clear notifications, toggle DND, and toggle idle inhibition. |
 | `Widgets.KuruParticleSystem` | Particle system driven by the Kuru Kuru speed. |
 | `Widgets.Wallpaper` | Shared image wrapper for the configured wallpaper source. |
@@ -120,10 +120,10 @@ QML components import these modules using aliases, commonly
 `import qs.Data as Dat`, `import qs.Containers as Con`, and
 `import qs.Widgets as Wid`.
 
-- `Data.Config` reads and writes user settings under the Quickshell config
+- `Data.Config` reads and writes user settings in this Quickshell config
   directory; its `data` adapter is shared by the UI.
 - `Data.Colors` exposes the active palette. Color files can be selected with
-  `KURU_COLORS`; otherwise the config-directory `colors.json` is used.
+  `KURU_COLORS`; otherwise this directory's `colors.json` is used.
 - `Data.Globals` holds cross-component navigation and presentation state,
   including notch state, notification state, and selected tabs.
 - Other `Data` singletons wrap Quickshell services or system processes such as
@@ -179,7 +179,7 @@ pill while already on its page closes the panel back to `EXPANDED`.
 | `Widgets.AudioSwiper` | Horizontally switch between sink and source readouts. Click opens Settings → Audio; middle-click toggles mute for the displayed node; wheel adjusts its volume. |
 | `Widgets.NetworkPill` | Left-click toggles Wi-Fi; right-click opens Settings → Network. It displays the connected network and a signal-strength icon when available. |
 | `Widgets.BrightnessDot` | Left-click / wheel down lowers brightness; right-click / wheel up raises it. |
-| `Widgets.RecordingDot` | Visible while `Data.Recording.running` is true. |
+| `Widgets.RecordingDot` | Left-click starts recording in the connected OBS instance, launching OBS if none is running; right-click opens capture actions. The dot follows OBS recording status. |
 
 ### Notifications
 
@@ -392,7 +392,7 @@ watch their files for changes and write adapter updates back to disk.
 `Data.Config.data` currently defines `fontFamily`, `fontIcon`, `fontNerd`,
 `mousePsystem`, `reservedShell`, `setWallpaper`, `wallFgLayer`, and `wallSrc`.
 Its persisted defaults live in the source; settings are loaded from the
-Quickshell config directory.
+`quickshell/kurukurubar` config directory.
 
 `Data.SessionActions.toggleIdle()` starts or stops the user
 `hypridle.service` and updates the persisted idle-inhibition flag.

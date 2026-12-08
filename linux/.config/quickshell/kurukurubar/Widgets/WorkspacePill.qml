@@ -53,7 +53,7 @@ Rectangle {
       elide: Text.ElideRight
       font.pointSize: 11
       font.family: Dat.Config.data.fontFamily
-      text: Dat.Globals.actWinName
+      text: Dat.Globals.actWinName.split(".").pop()
       visible: !Dat.Globals.nowPlaying
     }
   }

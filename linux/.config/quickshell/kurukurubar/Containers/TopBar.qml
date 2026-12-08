@@ -5,6 +5,8 @@ import qs.Data as Dat
 import qs.Widgets as Wid
 
 RowLayout {
+  property alias recordingButton: recordingDotButton
+
   // Left
   Item {
     Layout.fillHeight: true
@@ -23,6 +25,13 @@ RowLayout {
           Layout.fillWidth: false
         }
 
+        Wid.RecordingDot {
+          id: recordingDotButton
+
+          implicitHeight: 20
+          implicitWidth: 20
+        }
+
         Wid.CompositorPill {
           Layout.fillWidth: false
         }
@@ -31,11 +40,6 @@ RowLayout {
           implicitHeight: 20
           implicitWidth: 20
           radius: 20
-        }
-
-        Wid.RecordingDot {
-          implicitHeight: 20
-          implicitWidth: 20
         }
       }
 

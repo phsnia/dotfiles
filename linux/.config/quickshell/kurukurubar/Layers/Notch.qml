@@ -30,6 +30,10 @@ WlrLayershell {
     Region {
       item: notificationRect
     }
+
+    Region {
+      item: recordingMenu
+    }
   }
 
   Rectangle {
@@ -243,6 +247,11 @@ WlrLayershell {
       property real velocity: 0
 
       function revealOrCollapse() {
+        if (Dat.Globals.recordingMenuOpen) {
+          collapseTimer.stop();
+          return;
+        }
+
         // Avoid fighting the FULLY_EXPANDED to EXPANDED animation; this
         // handler runs both on hover changes and transition start/end.
         if (fExpToExpTS.running) {
@@ -432,6 +441,7 @@ WlrLayershell {
               target: inboxRect
             }
           }
+
         }
       },
       Transition {
@@ -646,6 +656,98 @@ WlrLayershell {
         Layout.fillHeight: true
         Layout.fillWidth: true
         screen: notch.screen
+      }
+    }
+  }
+
+  Rectangle {
+    id: recordingMenu
+
+    readonly property point recordingButtonBottom: topBar.recordingButton.mapToItem(notchRect, 0, topBar.recordingButton.height)
+    readonly property var actions: [
+      {
+        label: "Stream",
+        requestType: "StartStream"
+      },
+      {
+        label: "Record",
+        requestType: "StartRecord"
+      },
+      {
+        label: "Open OBS",
+        command: ["obs"]
+      }
+    ]
+
+    border.color: Dat.Colors.current.outline
+    border.width: 1
+    color: Dat.Colors.current.surface_container
+    height: 138
+    radius: 12
+    visible: Dat.Globals.recordingMenuOpen
+    width: 140
+    x: Math.max(8, Math.min(notch.width - width - 8, notchRect.x + recordingButtonBottom.x))
+    y: notchRect.y + recordingButtonBottom.y + 4
+    z: 10
+
+    onVisibleChanged: {
+      if (!visible) {
+        Qt.callLater(notchArea.revealOrCollapse);
+      }
+    }
+
+    ColumnLayout {
+      anchors.fill: parent
+      anchors.margins: 8
+      spacing: 4
+
+      Text {
+        Layout.leftMargin: 6
+        Layout.preferredHeight: 24
+        color: Dat.Colors.current.on_surface
+        font.family: Dat.Config.data.fontFamily
+        font.pointSize: 10
+        text: "Capture"
+        verticalAlignment: Text.AlignVCenter
+      }
+
+      Repeater {
+        model: recordingMenu.actions
+
+        delegate: Rectangle {
+          required property var modelData
+
+          Layout.fillWidth: true
+          Layout.preferredHeight: 28
+          color: actionArea.containsMouse ? Dat.Colors.current.surface_container_high : "transparent"
+          radius: 7
+
+          Text {
+            anchors.fill: parent
+            anchors.leftMargin: 8
+            color: Dat.Colors.current.on_surface
+            font.family: Dat.Config.data.fontFamily
+            font.pointSize: 10
+            text: modelData.label
+            verticalAlignment: Text.AlignVCenter
+          }
+
+          MouseArea {
+            id: actionArea
+
+            anchors.fill: parent
+            hoverEnabled: true
+
+            onClicked: {
+              if (modelData.requestType) {
+                Dat.Globals.sendObsRequest(modelData.requestType);
+              } else {
+                Quickshell.execDetached(modelData.command);
+              }
+              Dat.Globals.recordingMenuOpen = false;
+            }
+          }
+        }
       }
     }
   }

@@ -5,7 +5,6 @@ quickshell -p "$HOME/.config/quickshell/kurukurubar" &
 
 # session services (only what is actually installed)
 swayidle -w \
-    timeout 1800 'swaylock -f' \
-    before-sleep 'swaylock -f' &
+    timeout 600 'systemctl suspend' &
 udiskie &
 nm-applet --indicator &
