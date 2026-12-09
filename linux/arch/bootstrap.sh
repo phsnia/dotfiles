@@ -18,7 +18,7 @@ set -Eeuo pipefail
 readonly DOTFILES_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 readonly REPO_DIR="$(cd -- "$DOTFILES_DIR/../.." && pwd)"
 readonly CONFIG_DIR="$HOME/.config"
-readonly DOTFILES_CONFIG="$REPO_DIR/linux/.config"
+readonly DOTFILES_PACKAGE="$REPO_DIR/dots"
 readonly SHARED_SKILLS="$REPO_DIR/shared/.claude/skills"
 readonly PACKAGES_FILE="$DOTFILES_DIR/packages.txt"
 
@@ -35,86 +35,14 @@ readonly -a EXTRA_FONTS=(
     "comic-mono/ComicMono-Bold.ttf|https://dtinth.github.io/comic-mono-font/ComicMono-Bold.ttf"
 )
 
-# Colors & log helpers
+# Source framework (brings in core.sh: ok, err, warn, info, die, is_file, etc.)
+source "$REPO_DIR/bash/Kernel/cli.sh"
 
-readonly RED='\033[0;31m'
-readonly GREEN='\033[0;32m'
-readonly YELLOW='\033[0;33m'
-readonly BLUE='\033[0;34m'
-readonly RESET='\033[0m'
-
-# Log helpers
-#
-# Level-based indentation: each level adds one leading tab.
-#   info 0 "msg"   -> ==> msg
-#   info 1 "msg"   -> 	==> msg
-#   info "msg"     -> ==> msg   (level defaults to 0)
-#
-# Low-level log writer shared by the log helpers below.
-#
-# @param {string} color   - ANSI color escape.
-# @param {string} arrow   - Arrow prefix (==> or ->).
-# @param {number} [level] - Optional indentation level.
-# @param {...string} msg  - Message text.
-# @example
-#   _log "$BLUE" "==>" 1 "indented"
-_log() {
-    local color="$1" arrow="$2"; shift 2
-
-    local level=0
-    if (($# > 1)) && [[ "$1" =~ ^[0-9]+$ ]]; then
-        level="$1"; shift
-    fi
-
-    local indent=""
-    local i
-    for ((i = 0; i < level; i++)); do
-        indent+=$'\t'
-    done
-
-    echo -e "${indent}${color}${arrow}${RESET} $*"
-}
-
-# Log an info line (blue ==>).
-#
-# @param {number} [level] - Optional indentation level.
-# @param {...string} msg  - Message text.
-# @example
-#   info "Installing..."
-info()   { _log "${BLUE}"  "==>" "$@"; }
-
-# Log a success line (green ==>).
-#
-# @param {number} [level] - Optional indentation level.
-# @param {...string} msg  - Message text.
-# @example
-#   success "Done."
-success() { _log "${GREEN}" "==>" "$@"; }
-
-# Log a warning line (yellow ==>).
-#
-# @param {number} [level] - Optional indentation level.
-# @param {...string} msg  - Message text.
-# @example
-#   warn "Careful."
-warn()   { _log "${YELLOW}" "==>" "$@"; }
-
-# Log an error line (red ==>, written to stderr).
-#
-# @param {number} [level] - Optional indentation level.
-# @param {...string} msg  - Message text.
-# @example
-#   error "Something failed."
-error()  { _log "${RED}"   "==>" "$@" >&2; }
-
-# Log a sub-step line (blue ->).
-#
-# @param {number} [level] - Optional indentation level.
-# @param {...string} msg  - Message text.
-# @example
-#   step 1 "Enabling ly@tty1.service"
+# Sub-step logger; level arg is consumed, one tab indent per call.
+# shortcut: always one tab; needs a loop for n>1 levels
 step() {
-    _log "${BLUE}" "->" "$@"
+    [[ $# -gt 1 && $1 == [0-9]* ]] && shift
+    printf "\t${BLUE}->${RESET} %s\n" "$*"
 }
 
 # Helpers
@@ -172,7 +100,7 @@ install_stage_packages() {
         aur)    yay -S --needed --noconfirm "${pkgs[@]}" ;;
         mise)   mise use -g "${pkgs[@]}" ;;
         *)
-            error "Unknown package manager for stage $stage: $manager"
+            err "Unknown package manager for stage $stage: $manager"
             exit 1
             ;;
     esac
@@ -190,51 +118,14 @@ system() {
     info "Configuring system time..."
     sudo timedatectl set-timezone Asia/Ho_Chi_Minh
     sudo timedatectl set-ntp true
-    success "System time configured."
+    ok "System time configured."
 }
 
 # --- Dotfiles ---
 
-# Map a destination under $HOME to its path under ~/.dotfiles-backups.
-backup_path() {
-    local dest="$1" rel
-    if [[ "$dest" == "$HOME"/* ]]; then
-        rel="${dest#"$HOME"/}"
-    else
-        rel="${dest##*/}"   # outside $HOME: fall back to the leaf name
-    fi
-    printf '%s\n' "$HOME/.dotfiles-backups/$rel.bak"
-}
-
-# Symlink $src to $dest. An existing real path is removed only when it already
-# matches the source; otherwise it is backed up under ~/.dotfiles-backups first.
-#
-# @param {string} src  - Source path to link from.
-# @param {string} dest - Destination link path.
-# @example
-#   link_config "$REPO_DIR/linux/.bashrc" "$HOME/.bashrc"
-link_config() {
-    local src="$1" dest="$2"
-
-    if [[ -L "$dest" ]]; then
-        rm -f "$dest"
-    elif [[ -d "$src" && -d "$dest" ]]; then
-        diff -rq "$src" "$dest" &>/dev/null && rm -rf "$dest"
-    elif [[ -e "$dest" ]] && cmp -s "$src" "$dest"; then
-        rm -f "$dest"
-    fi
-
-    if [[ -e "$dest" || -L "$dest" ]]; then
-        local backup
-        backup="$(backup_path "$dest")"
-        step 1 "Backing up existing $dest -> $backup"
-        mkdir -p "$(dirname "$backup")"
-        rm -rf "$backup"
-        mv "$dest" "$backup"
-    fi
-
-    ln -sTfn "$src" "$dest"
-}
+# stow helpers: backup_path, link_config, stow_dots.
+# shellcheck source=../../bash/Kernel/stow.sh
+source "$REPO_DIR/bash/Kernel/stow.sh"
 
 # Write a real ~/.bashrc that sources the repo copy.
 #
@@ -266,7 +157,7 @@ write_bashrc_stub() {
     chmod 644 "$dest"
 }
 
-# Link configs and shared Claude skills into $HOME, and write the .bashrc stub.
+# Link the dots package into $HOME, plus shared Claude skills and the .bashrc stub.
 #
 # @example
 #   dotfiles
@@ -275,26 +166,10 @@ dotfiles() {
 
     write_bashrc_stub
 
-    mkdir -p "$CONFIG_DIR"
-    local -a CONFIGS=(
-        alacritty
-        color
-        git
-        opencode
-        rofi
-        ssh
-        sway
-        tealdeer
-        tmux
-        waybar
-    )
-    local config
-    for config in "${CONFIGS[@]}"; do
-        link_config "$DOTFILES_CONFIG/$config" "$CONFIG_DIR/$config"
-    done
+    stow_dots
 
     # Render palette outputs before any session reads them.
-    "$DOTFILES_CONFIG/color/apply.sh" --no-reload
+    "$DOTFILES_PACKAGE/color/apply.sh" --no-reload
 
     # Share Claude Code skills only; settings, agents and credentials stay local.
     mkdir -p "$HOME/.claude/skills"
@@ -327,7 +202,7 @@ dotfiles() {
         install -m 600 "$CONFIG_DIR/ssh/local.example" "$CONFIG_DIR/ssh/local"
     fi
 
-    success "Dotfiles linked."
+    ok "Dotfiles linked."
 }
 
 # --- Polkit ---
@@ -353,7 +228,7 @@ polkit.addRule(function(action, subject) {
 });
 EOF
 
-    success "Polkit rules written to /etc/polkit-1/rules.d/49-mount.rules"
+    ok "Polkit rules written to /etc/polkit-1/rules.d/49-mount.rules"
 }
 
 # --- Core packages ---
@@ -365,7 +240,7 @@ EOF
 core() {
     info "Installing core packages..."
     install_stage_packages core
-    success "Core packages installed."
+    ok "Core packages installed."
 }
 
 # --- Graphics drivers ---
@@ -377,7 +252,7 @@ core() {
 drivers() {
     info "Installing graphics drivers..."
     install_stage_packages drivers
-    success "Graphics drivers installed."
+    ok "Graphics drivers installed."
 }
 
 # --- Utilities ---
@@ -415,7 +290,7 @@ utilities() {
     info "Installing AUR packages..."
     install_stage_packages utilities aur
 
-    success "Utilities installed."
+    ok "Utilities installed."
 }
 
 # --- Developer kit ---
@@ -441,7 +316,7 @@ devkit() {
     info "Installing AUR packages..."
     install_stage_packages devkit aur
 
-    success "Developer kit installation complete."
+    ok "Developer kit installation complete."
 }
 
 # --- Fonts ---
@@ -472,7 +347,7 @@ fonts() {
         if [[ ! -f "$target_dir/$filename" ]]; then
             step 1 "Downloading $filename ($family)"
             curl -fsSL "$url" | sudo tee "$target_dir/$filename" >/dev/null || {
-                error "Failed to download $filename"
+                err "Failed to download $filename"
                 return 1
             }
             sudo chmod 644 "$target_dir/$filename"
@@ -484,37 +359,10 @@ fonts() {
     step 1 "Refreshing font cache"
     sudo fc-cache -f "$FONT_DIR_BASE"
 
-    success "Fonts installed."
+    ok "Fonts installed."
 }
 
-# --- Main ---
-
-readonly -A STAGE_MAP=(
-    [system]=system
-    [dotfiles]=dotfiles
-    [polkit]=polkit
-    [core]=core
-    [drivers]=drivers
-    [utilities]=utilities
-    [devkit]=devkit
-    [fonts]=fonts
-)
-
-# Print script usage and the list of available stages.
-#
-# @example
-#   usage
-usage() {
-    cat <<EOF
-Usage: $(basename "$0") [stage ...]
-
-Stages: ${!STAGE_MAP[*]}
-
-With no arguments, install stages run first, then config stages:
-  core -> drivers -> utilities -> devkit -> fonts -> system -> dotfiles -> polkit
-EOF
-}
-
+# /// Main ///
 # Entry point: update the system, then run the requested stages (or all of them).
 #
 # @param {...string} stage - Stage names to run. Defaults to all stages.
@@ -522,44 +370,22 @@ EOF
 #   main core fonts
 main() {
     # makepkg (used by yay and the AUR steps) refuses to run as root.
-    # Run as a normal user; this script escalates with sudo where needed.
-    if ((EUID == 0)); then
-        error "Do not run this script as root. Run it as a normal user (it uses sudo internally)."
-        exit 1
-    fi
+    ((EUID != 0)) || die "Do not run as root. Run as a normal user (uses sudo internally)."
+    is_file "$PACKAGES_FILE" || die "Missing package list: $PACKAGES_FILE"
 
-    if (($# == 0)); then
-        # Install stages first, then config stages.
-        set -- core drivers utilities devkit fonts system dotfiles polkit
-    fi
+    local stages=("$@")
+    ((${#stages[@]})) || stages=(core drivers utilities devkit fonts system dotfiles polkit)
 
-    for stage in "$@"; do
-        if [[ "$stage" == "--help" || "$stage" == "-h" ]]; then
-            usage
-            exit 0
-        fi
-        if [[ -z "${STAGE_MAP[$stage]:-}" ]]; then
-            error "Unknown stage: $stage"
-            usage
-            exit 1
-        fi
-    done
-
-    if [[ ! -f "$PACKAGES_FILE" ]]; then
-        error "Missing package list: $PACKAGES_FILE"
-        exit 1
-    fi
-
-    # Full system update first
     info "Updating system..."
     sudo pacman -Syu --needed --noconfirm
 
-    for stage in "$@"; do
+    local stage
+    for stage in "${stages[@]}"; do
         info ">>> Stage: $stage"
-        "$stage"
+        cli_run "$stage" || exit 1
     done
 
-    success "All done."
+    ok "All done."
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then

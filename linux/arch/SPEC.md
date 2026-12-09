@@ -28,7 +28,7 @@ Setting up an Arch Linux workstation (i3/Xorg) requires installing ~60 packages 
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | FR-01 | Install packages from `packages.txt` grouped by stage and manager | Must |
-| FR-02 | Symlink `linux/.config/*` directories into `~/.config/` | Must |
+| FR-02 | Symlink `dots/*` directories into `~/.config/` | Must |
 | FR-03 | Symlink `shared/.claude/skills/*` into `~/.claude/skills/` | Must |
 | FR-04 | Write a `.bashrc` stub that sources the repo copy | Must |
 | FR-05 | Configure timezone (Asia/Ho_Chi_Minh) and enable NTP | Must |
@@ -139,7 +139,7 @@ main() parse args
 
 | Source (repo) | Destination | Method |
 |---------------|-------------|--------|
-| `linux/.config/<name>` | `~/.config/<name>` | Symlink |
+| `dots/<name>` | `~/.config/<name>` | Symlink |
 | `shared/.claude/skills/<name>` | `~/.claude/skills/<name>` | Symlink |
 | `.agents` | `~/.agents` | Symlink |
 | `linux/.bashrc` | `~/.bashrc` | Stub file |
@@ -281,7 +281,7 @@ Not applicable. State is the filesystem:
 | Installed packages | pacman database (`/var/lib/pacman/`) | package name |
 | Configs | Symlinks in `~/.config/` | directory name |
 | Backups | `~/.dotfiles-backups/` | relative path + `.bak` |
-| Secrets | Gitignored files in `linux/.config/` | file path |
+| Secrets | Gitignored files in `dots/` | file path |
 
 ---
 
@@ -372,7 +372,7 @@ Feature: Arch Linux bootstrap
     Given ~/.config/alacritty is a real directory with user-modified files
     When the user runs ./bootstrap.sh dotfiles
     Then existing dir is moved to ~/.dotfiles-backups/.config/alacritty.bak
-    And ~/.config/alacritty is a symlink to linux/.config/alacritty
+    And ~/.config/alacritty is a symlink to dots/alacritty
 
   Scenario: Root execution rejected
     Given EUID is 0
@@ -385,7 +385,7 @@ Feature: Arch Linux bootstrap
     Then exit 1 with "Unknown stage: banana" and usage
 
   Scenario: Identical config re-linked without backup
-    Given ~/.config/tmux contents match linux/.config/tmux
+    Given ~/.config/tmux contents match dots/tmux
     When the user runs ./bootstrap.sh dotfiles
     Then replaced with symlink, no .bak created
 ```
@@ -402,6 +402,6 @@ Then: `./bootstrap.sh devkit`
 
 ### Adding a Config Directory
 
-1. Add the directory under `linux/.config/<name>/`
+1. Add the directory under `dots/<name>/`
 2. Add `<name>` to the `CONFIGS` array in `dotfiles()`
 3. Run `./bootstrap.sh dotfiles`

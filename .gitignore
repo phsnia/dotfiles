@@ -23,23 +23,23 @@ __pycache__/
 
 .plans/
 
-# Machine-local dotfiles (linked from linux/.config/)
-linux/.config/color/generated/
-linux/.config/git/local
-linux/.config/git/.env
-linux/.config/ssh/local
-linux/.config/Thunar/
-linux/.config/pulse/
-linux/.config/dconf/
-linux/.config/Google/
-linux/.config/BraveSoftware/
-linux/.config/go/
-linux/.config/ibus/*
-linux/.config/autostart/
-linux/.config/mimeapps.list
-linux/.config/service.json
+# Machine-local dotfiles (linked from dots/)
+dots/color/generated/
+dots/git/local
+dots/git/.env
+dots/ssh/local
+dots/Thunar/
+dots/pulse/
+dots/dconf/
+dots/Google/
+dots/BraveSoftware/
+dots/go/
+dots/ibus/*
+dots/autostart/
+dots/mimeapps.list
+dots/service.json
 
 # Agent runtime / secrets (never tracked)
-linux/.config/opencode/service.json
-linux/.config/opencode/*.pre-*
+dots/opencode/service.json
+dots/opencode/*.pre-*
 shared/.claude/skills/synced/

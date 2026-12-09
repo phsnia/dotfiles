@@ -1,7 +1,0 @@
-[config]
-prefer = "closest-to-fallback"
-fallback_color = "#478185"
-
-[templates.kuru]
-input_path = "~/.config/matugen/templates/kuru-colors.json"
-output_path = "~/.config/kurukurubar/colors.json"

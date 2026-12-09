@@ -3,7 +3,7 @@
 Dotfiles and installer for an Arch Linux (i3 / Xorg) setup.
 
 `bootstrap.sh` installs packages and configures the system, then sources
-`linux/.bashrc` from a stub and links `linux/.config/` and
+`linux/.bashrc` from a stub and stows `dots/*` into `~/.config/`, plus
 `shared/.claude/skills/` into `$HOME`. See `arch-architecture.md` for the flow.
 
 Only Claude Code skills are shared between Linux and Windows; Claude settings,
@@ -13,6 +13,37 @@ credentials and agents stay local (`~/.claude`).
 
 ```text
 dotfiles/
+├── dots
+│   ├── alacritty
+│   │   ├── alacritty.toml
+│   │   └── README.md
+│   ├── git
+│   │   ├── .env.example
+│   │   ├── config
+│   │   └── README.md
+│   ├── i3
+│   │   └── config
+│   ├── opencode
+│   │   ├── opencode.json
+│   │   ├── cli.json
+│   │   ├── agents/
+│   │   ├── commands/
+│   │   ├── plugins/
+│   │   └── skills/
+│   ├── rofi
+│   │   └── config.rasi
+│   ├── ssh
+│   │   ├── config
+│   │   ├── local.example
+│   │   └── README.md
+│   ├── tealdeer
+│   │   ├── config.toml
+│   │   └── pages
+│   │       ├── cheat.page.md
+│   │       ├── gitc.page.md
+│   │       └── sshc.page.md
+│   └── tmux
+│       └── tmux.conf
 ├── shared
 │   └── .claude
 │       └── skills
@@ -25,37 +56,6 @@ dotfiles/
 │           └── refactor/
 └── linux
     ├── .bashrc
-    ├── .config
-    │   ├── alacritty
-    │   │   ├── alacritty.toml
-    │   │   └── README.md
-    │   ├── git
-    │   │   ├── .env.example
-    │   │   ├── config
-    │   │   └── README.md
-    │   ├── i3
-    │   │   └── config
-    │   ├── opencode
-    │   │   ├── opencode.json
-    │   │   ├── cli.json
-    │   │   ├── agents/
-    │   │   ├── commands/
-    │   │   ├── plugins/
-    │   │   └── skills/
-    │   ├── rofi
-    │   │   └── config.rasi
-    │   ├── ssh
-    │   │   ├── config
-    │   │   ├── local.example
-    │   │   └── README.md
-    │   ├── tealdeer
-    │   │   ├── config.toml
-    │   │   └── pages
-    │   │       ├── cheat.page.md
-    │   │       ├── gitc.page.md
-    │   │       └── sshc.page.md
-    │   └── tmux
-    │       └── tmux.conf
     └── arch
         ├── arch-architecture.md
         ├── bootstrap.sh

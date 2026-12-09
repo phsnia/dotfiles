@@ -19,7 +19,7 @@ herdr integration status            # opencode: current
 ```
 
 This writes into `~/.config/opencode`, which is symlinked to
-`linux/.config/opencode`:
+`dots/opencode`:
 
 - `plugins/herdr-agent-state.js` — reports agent state to herdr
 - `herdr-tui-session.js` — TUI session bridge

@@ -1,0 +1,4 @@
+.qmlls.ini
+*.qcow2
+config.json
+colors.json
