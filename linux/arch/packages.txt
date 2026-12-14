@@ -26,6 +26,9 @@ drivers    pacman  xf86-video-amdgpu
 drivers    pacman  xf86-video-ati
 drivers    pacman  vulkan-nouveau
 drivers    pacman  xf86-video-nouveau
+drivers    pacman  nvidia-open
+drivers    pacman  nvidia-utils
+drivers    pacman  egl-wayland
 
 # --- utilities ---
 utilities  pacman  sway
