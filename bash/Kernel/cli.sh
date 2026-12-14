@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # /// CLI ///
 #
 # Minimal subcommand framework built on core.sh.

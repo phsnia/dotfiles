@@ -7,7 +7,7 @@
 # Blank lines and comments are ignored. Within a stage, packages are installed
 # grouped by manager, in file order:
 #   pacman -> sudo pacman -S
-#   aur    -> yay -S
+#   aur    -> paru -S
 #   mise   -> mise use -g
 
 # --- core ---

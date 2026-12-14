@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # /// Core ///
 #
 # Core utilities for bash
@@ -112,11 +113,11 @@ is_file() {
 ##
 # @brief Check whether a path is a directory.
 #
-# @param path Path to check.
+# @param $1 The path string to check.
 # @return 0 if it is a directory, 1 otherwise.
 ##
 is_dir() {
-    [[ -d "$1" ]]
+    [[ -d "$1" && -d "$1" ]]
 }
 
 ##

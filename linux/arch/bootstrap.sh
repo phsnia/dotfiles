@@ -97,7 +97,7 @@ install_stage_packages() {
 
     case "$manager" in
         pacman) install_packages "${pkgs[@]}" ;;
-        aur)    yay -S --needed --noconfirm "${pkgs[@]}" ;;
+        aur)    paru -S --needed --noconfirm "${pkgs[@]}" ;;
         mise)   mise use -g "${pkgs[@]}" ;;
         *)
             err "Unknown package manager for stage $stage: $manager"
@@ -257,7 +257,7 @@ drivers() {
 
 # --- Utilities ---
 
-# Install window manager, terminal multiplexer, Xorg, audio stack, yay (AUR
+# Install window manager, terminal multiplexer, Xorg, audio stack, paru (AUR
 # helper) and AUR apps. Enables the ly display manager.
 #
 # @example
@@ -274,16 +274,16 @@ utilities() {
         sudo systemctl enable ly@tty1.service
     fi
 
-    # yay (AUR helper) — built from source as the current (non-root) user.
-    if ! command -v yay &>/dev/null; then
-        info "Installing yay..."
-        local yay_dir="$HOME/yay"
-        if [[ ! -d "$yay_dir/.git" ]]; then
-            git clone https://aur.archlinux.org/yay.git "$yay_dir"
+    # paru (AUR helper) — built from source as the current (non-root) user.
+    if ! command -v paru &>/dev/null; then
+        info "Installing paru..."
+        local paru_dir="$HOME/paru"
+        if [[ ! -d "$paru_dir/.git" ]]; then
+            git clone https://aur.archlinux.org/paru.git "$paru_dir"
         else
-            git -C "$yay_dir" pull --ff-only
+            git -C "$paru_dir" pull --ff-only
         fi
-        (cd "$yay_dir" && makepkg -si --noconfirm)
+        (cd "$paru_dir" && makepkg -si --noconfirm)
     fi
 
     # AUR packages
@@ -369,7 +369,7 @@ fonts() {
 # @example
 #   main core fonts
 main() {
-    # makepkg (used by yay and the AUR steps) refuses to run as root.
+    # makepkg (used by paru and the AUR steps) refuses to run as root.
     ((EUID != 0)) || die "Do not run as root. Run as a normal user (uses sudo internally)."
     is_file "$PACKAGES_FILE" || die "Missing package list: $PACKAGES_FILE"
 

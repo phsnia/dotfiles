@@ -43,6 +43,7 @@ replaces with palette values. Use `@key_nohash@` for the bare hex (without `#`).
 | `i3-colors.conf.tpl`   | `i3-colors.conf`      | i3 (borders+bar) |
 | `i3status.conf.tpl`    | `i3status.conf`       | i3bar / swaybar  |
 | `sway-colors.conf.tpl` | `sway-colors.conf`    | sway (borders, waybar exec) |
+| `kurubar-colors.json.tpl` | `kurubar-colors.json` | kurubar (copied to `~/.local/state/kurukurubar/colors.json`) |
 | `waybar.css.tpl`       | `waybar.css`          | waybar           |
 
 ## Usage

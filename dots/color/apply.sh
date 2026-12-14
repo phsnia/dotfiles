@@ -54,18 +54,18 @@ count=0
 for tpl in "$DIR"/templates/*.tpl; do
     dest="$OUT/$(basename "${tpl%.tpl}")"
     tmp="$dest.tmp"
-    cp "$tpl" "$tmp"
+    IFS= read -rd '' text <"$tpl" || true
     for i in "${!keys[@]}"; do
-        sed -i "s|${keys[$i]}|${vals[$i]}|g" "$tmp"
+        text=${text//"${keys[$i]}"/"${vals[$i]}"}
     done
-    leftover=$(grep -noP '@[a-z_]+@' "$tmp" || true)
+    leftover=$(grep -noP '@[a-z_]+@' <<<"$text" || true)
     if [[ -n "$leftover" ]]; then
         echo "unresolved placeholders in $(basename "$tpl"):" >&2
         echo "$leftover" | sed 's/^/  /' >&2
-        rm -f "$tmp"
         errors=$((errors + 1))
         continue
     fi
+    printf '%s' "$text" >"$tmp"
     mv "$tmp" "$dest"
     count=$((count + 1))
 done
@@ -76,6 +76,13 @@ if ((errors)); then
 fi
 
 echo "rendered $count files from $NAME"
+
+# kurubar watches its colors in state, not generated/
+if [[ -f "$OUT/kurubar-colors.json" ]]; then
+    state="${XDG_STATE_HOME:-$HOME/.local/state}/kurukurubar"
+    mkdir -p "$state"
+    cp "$OUT/kurubar-colors.json" "$state/colors.json"
+fi
 
 if ((reload)); then
     # swaymsg does not auto-discover; SWAYSOCK can be stale or missing.

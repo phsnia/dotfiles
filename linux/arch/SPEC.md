@@ -32,7 +32,7 @@ Setting up an Arch Linux workstation (i3/Xorg) requires installing ~60 packages 
 | FR-03 | Symlink `shared/.claude/skills/*` into `~/.claude/skills/` | Must |
 | FR-04 | Write a `.bashrc` stub that sources the repo copy | Must |
 | FR-05 | Configure timezone (Asia/Ho_Chi_Minh) and enable NTP | Must |
-| FR-06 | Build and install yay (AUR helper) from source | Must |
+| FR-06 | Build and install paru (AUR helper) from source | Must |
 | FR-07 | Enable ly display manager and Docker services | Must |
 | FR-08 | Write polkit rule for udiskie mount permissions | Must |
 | FR-09 | Download external fonts (Comic Mono) to `/usr/local/share/fonts/` | Must |
@@ -182,7 +182,7 @@ flowchart TD
         direction TB
         CORE["core — base packages"]
         DRIVERS["drivers — graphics / Vulkan"]
-        UTILITIES["utilities — WM, Xorg, audio, yay + AUR"]
+        UTILITIES["utilities — WM, Xorg, audio, paru + AUR"]
         DEVKIT["devkit — mise, Docker, toolchain, IDEs"]
         FONTS["fonts — Noto / DejaVu / Liberation + Comic Mono"]
         CORE --> DRIVERS --> UTILITIES --> DEVKIT --> FONTS
@@ -229,7 +229,7 @@ flowchart LR
     CHK -->|Yes| SKIP([Skip])
     CHK -->|No| MGR{manager?}
     MGR -->|pacman| PAC["sudo pacman -S --needed"]
-    MGR -->|aur| YAY["yay -S --needed"]
+    MGR -->|aur| PARU["paru -S --needed"]
     MGR -->|mise| MISE["mise use -g"]
 ```
 
@@ -264,7 +264,7 @@ linux/arch/
 | Dependency | Purpose | Installed by |
 |------------|---------|-------------|
 | `pacman` | System package manager | Arch base |
-| `yay` | AUR helper | Built from source in `utilities` stage |
+| `paru` | AUR helper | Built from source in `utilities` stage |
 | `mise` | Polyglot tool version manager | `devkit` stage via pacman |
 | `curl` | Font download | `fonts` stage via pacman |
 | `sudo` | Privilege escalation | Arch base |

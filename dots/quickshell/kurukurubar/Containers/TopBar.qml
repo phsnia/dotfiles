@@ -119,6 +119,10 @@ RowLayout {
         implicitHeight: 20
       }
 
+      Wid.InputMethodPill {
+        implicitHeight: 20
+      }
+
       Wid.BrightnessDot {
         implicitHeight: 20
         implicitWidth: 20
