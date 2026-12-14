@@ -44,6 +44,7 @@ replaces with palette values. Use `@key_nohash@` for the bare hex (without `#`).
 | `i3status.conf.tpl`    | `i3status.conf`       | i3bar / swaybar  |
 | `sway-colors.conf.tpl` | `sway-colors.conf`    | sway (borders, waybar exec) |
 | `kurubar-colors.json.tpl` | `kurubar-colors.json` | kurubar (copied to `~/.local/state/kurukurubar/colors.json`) |
+| `hyprfm.toml.tpl`      | `hyprfm.toml`         | HyprFM (copied to `~/.config/hyprfm/themes/system.toml`) |
 | `waybar.css.tpl`       | `waybar.css`          | waybar           |
 
 ## Usage

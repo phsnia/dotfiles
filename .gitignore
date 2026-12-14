@@ -28,6 +28,7 @@ dots/color/generated/
 dots/git/local
 dots/git/.env
 dots/ssh/local
+dots/systemd/user/*.wants/
 dots/Thunar/
 dots/pulse/
 dots/dconf/

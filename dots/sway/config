@@ -44,7 +44,11 @@ exec udiskie
 
 # Input
 input type:keyboard xkb_layout us
+# keep in sync with mouse_accel_profile in mango/config.conf
 input type:pointer accel_profile flat
+
+# File Manager
+bindsym $mod+Shift+f exec hyprfm
 
 bindsym XF86AudioRaiseVolume exec pactl set-sink-volume @DEFAULT_SINK@ +10%
 bindsym XF86AudioLowerVolume exec pactl set-sink-volume @DEFAULT_SINK@ -10%

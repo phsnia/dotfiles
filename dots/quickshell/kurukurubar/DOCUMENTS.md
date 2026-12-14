@@ -101,14 +101,14 @@ selected through `Data.Globals.settingsTabIndex`.
 | `Widgets.PowerTab` | CPU/memory gauges, battery details, and power-profile control. |
 | `Widgets.PowerInfo` | Battery capacity, charge/discharge time, and change rate. |
 | `Widgets.AudioTab` | PipeWire node list using `Generics.AudioSlider`. |
-| `Widgets.NetworkTab` | Wi-Fi toggle, network list, password entry, and connection actions. |
+| `Widgets.NetworkTab` | Ethernet status card, Wi-Fi toggle, network list, password entry, and connection actions. |
 | `Widgets.KuruTweaksTab` | Toggles optional shell layers and wallpaper/foreground options. |
 | `Widgets.DisplaysTab` | Sway output layout and configuration controls, hardware brightness, and Gammastep eye-mode/color-temperature controls. |
 | `Widgets.WorkspacePill` | Per-output workspace/window indicator and workspace navigation shortcut. |
 | `Widgets.TimePill` | Clock display and Calendar shortcut. |
 | `Widgets.AudioSwiper` | Sink/source volume and mute controls; shortcut to Audio settings. |
 | `Widgets.BatteryPill` | Battery state and power-profile indicator; shortcut to Power settings. |
-| `Widgets.NetworkPill` | Wi-Fi status and on/off toggle. |
+| `Widgets.NetworkPill` | Active wired/Wi-Fi status, with a Wi-Fi on/off toggle. |
 | `Widgets.BrightnessDot` | Brightness increase/decrease control. |
 | `Widgets.RecordingDot` | Recording-state indicator and button; right-click opens Stream, Record, and OBS actions. |
 | `Widgets.NotifDots` | Clear notifications, toggle DND, and toggle idle inhibition. |
@@ -183,7 +183,7 @@ pill while already on its page closes the panel back to `EXPANDED`.
 | `Widgets.TimePill` | Click opens Calendar. |
 | `Widgets.BatteryPill` | Click opens Settings → Power. Hovering switches the icon to the power-profile icon. The charge icon animates while charging and the notch is not collapsed. |
 | `Widgets.AudioSwiper` | Horizontally switch between sink and source readouts. Click opens Settings → Audio; middle-click toggles mute for the displayed node; wheel adjusts its volume. |
-| `Widgets.NetworkPill` | Left-click toggles Wi-Fi; right-click opens Settings → Network. It displays the connected network and a signal-strength icon when available. |
+| `Widgets.NetworkPill` | Shows the active connection: Ethernet while a cable has link, otherwise the connected Wi-Fi network with a signal-strength icon. Left-click toggles Wi-Fi, or opens Settings → Network when Ethernet is active; right-click always opens Settings → Network. |
 | `Widgets.BrightnessDot` | Left-click / wheel down lowers brightness; right-click / wheel up raises it. |
 | `Widgets.RecordingDot` | Left-click starts recording in the connected OBS instance, launching OBS if none is running; right-click opens capture actions. The dot follows OBS recording status. |
 
@@ -262,7 +262,9 @@ four panels:
   slider updates `PowerProfiles.profile`.
 - **Audio:** lists PipeWire audio nodes. Each `Generics.AudioSlider` changes
   the node volume; its device button selects the default sink or source.
-- **Network:** enables Wi-Fi scanning when it finds a Wi-Fi device. The Wi-Fi
+- **Network:** shows an Ethernet card with cable/link state, link speed, and
+  connect/disconnect actions. It enables Wi-Fi scanning when it finds a Wi-Fi
+  device. The Wi-Fi
   switch toggles `Networking.wifiEnabled`. Selecting a connected network
   opens its details; selecting a known disconnected network connects it;
   selecting an unknown network opens a password prompt. The panel supports
@@ -409,6 +411,7 @@ available through their corresponding singleton properties.
 | `Data.Recording` | `running`; IPC: `record.start()`, `record.startArea(area)`, and `record.stop()`. |
 | `Data.SessionActions` | `idleInhibited`; `poweroff()`, `reboot()`, `suspend()`, and `toggleIdle()`. |
 | `Data.Workspaces` | `isMango`, `currentWorkspace`, `workspacesByOutput`; `workspaceForOutput(outputName)`, `refreshSwayWorkspace()`, and `setCurrentTag(tag)`. |
+| `Data.Network` | `wifiDevice`, `wiredDevice`, `wiredNetwork`, `wiredLink`, `wiredConnected`, `wiredState`, `wiredSpeed`, `activeWifi`, `kind`, `label`, `icon`, `detail`, `wiredSpeedLabel`. Wired wins over Wi-Fi while a cable has link. |
 | `Data.Paths` | `config`, `cache`, `assets`; `urlToPath(url)`. |
 | `Data.Displays` | `outputs`, `selectedOutputName`, `selectedOutput`, `applying`, `errorMessage`; `refresh()`, `selectOutput(name)`, and `applyOutput(...)` manage Sway outputs. |
 | `Data.Display` | `errorMessage`; `setEyeMode(enabled)` and `setTemperature(temperature)` control Gammastep. |

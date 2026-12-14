@@ -20,36 +20,6 @@ Rectangle {
         }
     }
 
-    readonly property var wifiDevice: {
-        if (!Networking.devices) return null
-        var vals = Networking.devices.values
-        if (!vals) return null
-        for (var i = 0; i < vals.length; i++) {
-            if (vals[i].type === DeviceType.Wifi) return vals[i]
-        }
-        return null
-    }
-
-    readonly property var activeNetwork: {
-        if (!wifiDevice || !wifiDevice.networks) return null
-        var nets = wifiDevice.networks.values
-        if (!nets) return null
-        for (var i = 0; i < nets.length; i++) {
-            if (nets[i].connected) return nets[i]
-        }
-        return null
-    }
-
-    readonly property string icon: {
-        if (!Networking.wifiEnabled) return "wifi_off"
-        if (!activeNetwork) return "signal_wifi_off"
-        var s = activeNetwork.signalStrength
-        if (s > 0.75) return "signal_wifi_4_bar"
-        if (s > 0.50) return "network_wifi_3_bar"
-        if (s > 0.25) return "network_wifi_2_bar"
-        return "network_wifi_1_bar"
-    }
-
     RowLayout {
         id: netRow
         anchors.verticalCenter: parent.verticalCenter
@@ -58,14 +28,14 @@ Rectangle {
         spacing: 4
 
         Gen.MatIcon {
-            icon: root.icon
+            icon: Dat.Network.icon
             color: Dat.Colors.current.tertiary
             font.pointSize: 11
         }
 
         Text {
-            visible: root.activeNetwork != null
-            text: root.activeNetwork?.name ?? ""
+            visible: Dat.Network.label !== ""
+            text: Dat.Network.label
             color: Dat.Colors.current.on_surface
             font.pointSize: 10
             font.family: Dat.Config.data.fontFamily
@@ -80,7 +50,9 @@ Rectangle {
         layerRadius: 20
 
         onClicked: mouse => {
-            if (mouse.button === Qt.RightButton) {
+            // Left-click toggles Wi-Fi, unless a cable is in use — then open the tab
+            // so Wi-Fi isn't turned off while Ethernet is the active link.
+            if (mouse.button === Qt.RightButton || Dat.Network.wiredLink) {
                 if (Dat.Globals.notchState === "FULLY_EXPANDED" && Dat.Globals.swipeIndex === 4 && Dat.Globals.settingsTabIndex === 2) {
                     Dat.Globals.notchState = "EXPANDED"
                 } else {

@@ -84,6 +84,13 @@ if [[ -f "$OUT/kurubar-colors.json" ]]; then
     cp "$OUT/kurubar-colors.json" "$state/colors.json"
 fi
 
+# HyprFM only reads themes from its own dirs; the watcher needs a real file.
+if [[ -f "$OUT/hyprfm.toml" ]]; then
+    themes="${XDG_CONFIG_HOME:-$HOME/.config}/hyprfm/themes"
+    mkdir -p "$themes"
+    cp "$OUT/hyprfm.toml" "$themes/system.toml"
+fi
+
 if ((reload)); then
     # swaymsg does not auto-discover; SWAYSOCK can be stale or missing.
     sock="${SWAYSOCK:-$(ls "${XDG_RUNTIME_DIR:-}"'/sway-ipc.'*.sock 2>/dev/null | head -n1)}"

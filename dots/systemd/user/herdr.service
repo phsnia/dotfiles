@@ -1,0 +1,14 @@
+[Unit]
+Description=herdr headless server (backs the Ovis browser client)
+
+[Service]
+Type=simple
+ExecStart=%h/.local/share/mise/installs/herdr/latest/herdr server
+Restart=on-failure
+RestartSec=3
+
+# The user manager has a bare PATH; panes and agents inherit this one.
+Environment=PATH=%h/.local/bin:%h/.local/share/mise/shims:/usr/local/bin:/usr/bin
+
+[Install]
+WantedBy=default.target
