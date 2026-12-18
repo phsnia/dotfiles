@@ -124,7 +124,6 @@ build() {
     local f tmp="$BIN/hmw_bash.tmp.$$"
 
     check_modules
-    ensure_dir "$BIN"
     rm -rf "$tmp"
     ensure_dir "$tmp"
 
@@ -137,11 +136,18 @@ build() {
 
     rm -rf "$OUT"
     mv "$tmp" "$OUT"
-    # Single-file outputs of the earlier bundle design.
-    rm -f "$BIN/hmw_bash.sh" "$BIN/hmw_unity.sh"
 
     ok "built $OUT ($(ls "$OUT" | wc -l | tr -d ' ') files)"
     smoke
+    docgen
+}
+
+# @brief: Regenerate API.md from Kernel/ and script.sh with docgen.
+docgen() {
+    require_cmd docgen
+    command docgen generate "$KERNEL"/*.sh "$ROOT/script.sh" > "$ROOT/API.md.tmp"
+    mv "$ROOT/API.md.tmp" "$ROOT/API.md"
+    ok "wrote $ROOT/API.md"
 }
 
 # @brief: Source the built folder in a clean shell and check every function is there and nothing leaks.
@@ -188,15 +194,12 @@ install() {
     ensure_dir "$(dirname "$INSTALL_DIR")"
     rm -rf "$INSTALL_DIR"
     cp -R "$OUT" "$INSTALL_DIR"
-    # Single-file installs of the earlier bundle design.
-    rm -f "$(dirname "$INSTALL_DIR")/hmw_bash.sh" "$(dirname "$INSTALL_DIR")/hmw_unity.sh"
     ok "installed to $INSTALL_DIR ($PLATFORM)"
     info "use it with: source \"$INSTALL_DIR/hmw_bash.sh\""
 }
 
 uninstall() {
     rm -rf "$INSTALL_DIR"
-    rm -f "$(dirname "$INSTALL_DIR")/hmw_bash.sh" "$(dirname "$INSTALL_DIR")/hmw_unity.sh"
     ok "removed $INSTALL_DIR"
 }
 

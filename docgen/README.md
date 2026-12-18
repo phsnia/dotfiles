@@ -3,7 +3,7 @@
 # Usage
 ```
 ./script.sh
-docgen generate <input_dir> <output_file>
+docgen generate <paths...>
 ```
 
 # API docs

@@ -5,10 +5,10 @@
  * @note Reads Python via a parser and other languages via tagged comments,
  * then writes Markdown. With no paths, ``render`` documents this file.
  */
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { basename, extname, join, relative, sep } from "node:path";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { basename, extname, join, sep } from "node:path";
 import { parser } from "@lezer/python";
-import { CLI, requireDirectory, requireFile } from "./cli";
+import { CLI, requireFile } from "./cli";
 
 const app = new CLI("docgen", "Minimal source documentation generator");
 
@@ -271,22 +271,21 @@ function* sources(root: string): Generator<string> {
 }
 
 /**
- * @brief Document every source file under a folder into one file.
+ * @brief Document every source file in the given paths as Markdown.
  *
- * @note A relative output path is written inside ``input_dir``.
- * @param inputDir Folder to scan.
- * @param outputFile Markdown file to write.
+ * @note Directories are scanned recursively; files are documented directly.
+ * @param paths Files or folders to document.
  */
-function generateCommand(inputDir: string, outputFile: string): void {
-  if (!outputFile) throw new Error("usage: docgen generate <input_dir> <output_file>");
-  requireDirectory(inputDir);
-  const docs = [...sources(inputDir)].map((path) => render(path).trimEnd());
-  const output = outputFile.startsWith("/") ? outputFile : join(inputDir, outputFile);
-  writeFileSync(output, docs.join("\n\n") + "\n");
+function generateCommand(...paths: string[]): void {
+  if (!paths.length) throw new Error("usage: docgen generate <path>...");
+  const files = paths.flatMap((path) =>
+    statSync(path, { throwIfNoEntry: false })?.isDirectory() ? [...sources(path)] : [requireFile(path)],
+  );
+  console.log(files.map((path) => render(path).trimEnd()).join("\n\n"));
 }
 
 app.command("render", "Render source files as Markdown", renderCommand);
-app.command("generate", "Document every source file in a folder", generateCommand);
+app.command("generate", "Document source files or folders as Markdown", generateCommand);
 
 /**
  * @brief Run the CLI.

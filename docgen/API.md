@@ -166,18 +166,15 @@ Yield source files under a root directory.
 - `root`: Directory to scan.
 - Returns: Iterator of source paths.
 
-### `function generateCommand(inputDir: string, outputFile: string): void`
+### `function generateCommand(...paths: string[]): void`
 
-Document every source file under a folder into one file.
+Document every source file in the given paths as Markdown.
 
-> Note: A relative output path is written inside ``input_dir``.
-- `inputDir`: Folder to scan.
-- `outputFile`: Markdown file to write.
+> Note: Directories are scanned recursively; files are documented directly.
+- `paths`: Files or folders to document.
 
 ### `function main(): number`
 
 Run the CLI.
 
 - Returns: Process exit status.
-
-## script.sh
