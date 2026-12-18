@@ -1,14 +1,12 @@
-## cli.py
+## cli.ts
 
-Simple CLI framework built on argparse.
+### `import`
 
+Simple CLI framework.
 
-### `Color`
+> Note: Parses the first positional as a subcommand and passes the rest to it.
 
-ANSI escape codes for terminal output.
-
-
-### `color(text: str, value: str)`
+### `export function color(text: string, value: string): string`
 
 Wrap text in an ANSI color when stdout is a terminal.
 
@@ -16,71 +14,45 @@ Wrap text in an ANSI color when stdout is a terminal.
 - `value`: ANSI escape code to apply.
 - Returns: Colored text, or the plain text when not a TTY.
 
-### `info(message: str)`
-
-Print an informational message to stdout.
-
-- `message`: Message to print.
-
-### `success(message: str)`
-
-Print a success message to stdout.
-
-- `message`: Message to print.
-
-### `warning(message: str)`
-
-Print a warning message to stderr.
-
-- `message`: Message to print.
-
-### `error(message: str)`
+### `export function error(message: string): void`
 
 Print an error message to stderr.
 
 - `message`: Message to print.
 
-### `debug(message: str)`
+### `export class CLI`
 
-Print a dimmed debug message to stdout.
-
-- `message`: Message to print.
-
-### `CLI`
-
-Minimal subcommand-based CLI wrapper around argparse.
+Minimal subcommand-based CLI.
 
 
-#### `__init__(self, name: str, description: str='', version: str=VERSION)`
+### `constructor(`
 
-Build the root parser.
+Build the CLI.
 
 - `name`: Program name shown in usage.
 - `description`: Program description shown in help.
 - `version`: Version printed by ``-v``.
 
-#### `add_argument(self, *args, **kwargs)`
+### `command(name: string, description: string, handler: Handler): void`
 
-Add an argument to the root parser.
-
-- `args`: Positional arguments forwarded to ``add_argument``.
-- `kwargs`: Keyword arguments forwarded to ``add_argument``.
-
-#### `command(self, name: str, description: str='')`
-
-Register a subcommand, returning its parser.
+Register a subcommand.
 
 - `name`: Subcommand name.
 - `description`: Subcommand description shown in help.
-- Returns: Decorator that binds a handler and returns its parser.
+- `handler`: Command handler.
 
-#### `run(self)`
+### `run(argv = Bun.argv.slice(2)): number`
 
 Parse arguments and dispatch the selected command.
 
 - Returns: Process exit status.
 
-### `require_file(path: Path)`
+### `help(): void`
+
+Print usage for the CLI and its commands.
+
+
+### `export function requireFile(path: string): string`
 
 Ensure a path is an existing file.
 
@@ -88,7 +60,7 @@ Ensure a path is an existing file.
 - Returns: The path when valid.
 - Raises `FileNotFoundError`: If the path is not a file.
 
-### `require_directory(path: Path)`
+### `export function requireDirectory(path: string): string`
 
 Ensure a path is an existing directory.
 
@@ -96,92 +68,97 @@ Ensure a path is an existing directory.
 - Returns: The path when valid.
 - Raises `NotADirectoryError`: If the path is not a directory.
 
-## docgen.py
+## docgen.ts
+
+### `import`
 
 Minimal source documentation generator.
 
-> Note: Reads Python via AST and other languages via tagged comments, then writes
-Markdown. With no paths, ``render`` documents this file.
+> Note: Reads Python via a parser and other languages via tagged comments,
+then writes Markdown. With no paths, ``render`` documents this file.
 
-### `Tag`
-
-Doxygen-style tag prefixes understood in docstrings.
-
-
-### `_strip_line(line: str)`
+### `function stripLine(line: string): string | null`
 
 Strip a line-comment prefix from a line.
 
 - `line`: Source line.
-- Returns: Comment text, or None when the line is not a comment.
+- Returns: Comment text, or null when the line is not a comment.
 
-### `_blocks(text: str)`
+### `function* blocks(text: string): Generator<[string, string[]]>`
 
 Yield ``(declaration, doc lines)`` for tagged comment blocks.
 
-Supports ``//``, ``#``, ``--``, ``;``, ``%`` line comments and ``/* */``
+Supports ``//``, ``#``, ``--``, ``;``, ``%`` line comments and slash-star
 or ``<!-- -->`` block comments. Only blocks containing a Doxygen tag are
 yielded.
 - `text`: Source text.
 - Returns: Iterator of ``(declaration, lines)`` pairs.
 
-### `comment_docs(path: Path)`
+### `function commentDocs(path: string): string`
 
 Render Markdown API docs from tagged comments in any language.
 
 - `path`: Source file.
 - Returns: Markdown document.
 
-### `_docstring(node)`
+### `function docstring(node: Node, src: string): string`
 
+type Node = ReturnType<typeof parser.parse>["topNode"];
 Return a node's docstring.
 
-- `node`: AST node.
+- `node`: Module, function or class node.
 - Returns: Stripped docstring, or an empty string.
 
-### `_format_doc(text: str)`
+### `function formatDoc(text: string): string[]`
 
 Turn docstring tags into Markdown lines.
 
 - `text`: Raw docstring.
 - Returns: Markdown lines.
 
-### `_function(node, level: int)`
+### `function* functions(parent: Node): Generator<Node>`
+
+Yield direct child functions, unwrapping decorators.
+
+- `parent`: Statements parent node.
+- Returns: Iterator of function nodes.
+
+### `function functionDocs(node: Node, level: number, src: string): string[]`
 
 Render a function or method as a heading plus its docstring.
 
-- `node`: Function or method AST node.
+- `node`: Function or method node.
 - `level`: Markdown heading level.
 - Returns: Markdown lines.
 
-### `_class(node)`
+### `function classDocs(node: Node, src: string): string[]`
 
 Render a class and its methods.
 
-- `node`: Class AST node.
+- `node`: Class node.
 - Returns: Markdown lines.
 
-### `python_docs(path: Path)`
+### `function pythonDocs(path: string): string`
 
 Render Markdown API docs for a Python file.
 
 - `path`: Python source file.
 - Returns: Markdown document.
 
-### `render(path: Path)`
+### `function render(path: string): string`
 
 Render one source file as Markdown.
 
 - `path`: Source file.
 - Returns: Markdown document.
 
-### `render_command(args: argparse.Namespace)`
+### `function renderCommand(...paths: string[]): void`
 
 Document the given paths, or this file when none are given.
 
-- `args`: Parsed CLI arguments.
+- `paths`: Files to document.
 
-### `_sources(root: Path)`
+### `function* sources(root: string): Generator<string>`
 
 Yield source files under a root directory.
 
@@ -189,15 +166,18 @@ Yield source files under a root directory.
 - `root`: Directory to scan.
 - Returns: Iterator of source paths.
 
-### `generate_command(args: argparse.Namespace)`
+### `function generateCommand(inputDir: string, outputFile: string): void`
 
 Document every source file under a folder into one file.
 
 > Note: A relative output path is written inside ``input_dir``.
-- `args`: Parsed CLI arguments.
+- `inputDir`: Folder to scan.
+- `outputFile`: Markdown file to write.
 
-### `main()`
+### `function main(): number`
 
 Run the CLI.
 
 - Returns: Process exit status.
+
+## script.sh

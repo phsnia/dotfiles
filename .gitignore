@@ -44,3 +44,6 @@ dots/service.json
 dots/opencode/service.json
 dots/opencode/*.pre-*
 shared/.claude/skills/synced/
+
+# TypeScript / Bun
+node_modules/

@@ -2,7 +2,8 @@
 
 # Usage
 ```
-python docgen.py generate <input_dir> <output_file>
+./script.sh
+docgen generate <input_dir> <output_file>
 ```
 
 # API docs

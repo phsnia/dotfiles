@@ -36,7 +36,7 @@ readonly -a EXTRA_FONTS=(
 )
 
 # Source framework (brings in core.sh: ok, err, warn, info, die, is_file, etc.)
-source "$REPO_DIR/bash/Kernel/cli.sh"
+source "$REPO_DIR/bash/hmw/Kernel/cli.sh"
 
 # Sub-step logger; level arg is consumed, one tab indent per call.
 # shortcut: always one tab; needs a loop for n>1 levels
@@ -125,7 +125,7 @@ system() {
 
 # stow helpers: backup_path, link_config, stow_dots.
 # shellcheck source=../../bash/Kernel/stow.sh
-source "$REPO_DIR/bash/Kernel/stow.sh"
+source "$REPO_DIR/bash/hmw/Kernel/stow.sh"
 
 # Write a real ~/.bashrc that sources the repo copy.
 #

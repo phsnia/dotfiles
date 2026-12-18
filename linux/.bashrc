@@ -45,6 +45,10 @@ export PATH="$HOME/.local/bin:$PATH"
 # opencode
 export PATH="$HOME/.opencode/bin:$PATH"
 
+# rscode: WebKitGTK's GL compositing fails to create a context in rscode's
+# offscreen webview (g_error abort) and paints blank. Cairo rendering fixes both.
+export WEBKIT_DISABLE_COMPOSITING_MODE=1
+
 #   --- VTR (View Tree) ---
 #   Recursively print files and directories as a tree.
 #   @param {string} [dir=.]     - the directory to display
