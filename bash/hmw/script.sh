@@ -142,10 +142,10 @@ build() {
     docgen
 }
 
-# @brief: Regenerate API.md from Kernel/ and script.sh with docgen.
+# @brief: Regenerate API.md from Kernel/, Plugin/ and script.sh with docgen.
 docgen() {
     require_cmd docgen
-    command docgen generate "$KERNEL"/*.sh "$ROOT/script.sh" > "$ROOT/API.md.tmp"
+    command docgen generate "$KERNEL"/*.sh "$ROOT/Plugin" "$ROOT/script.sh" > "$ROOT/API.md.tmp"
     mv "$ROOT/API.md.tmp" "$ROOT/API.md"
     ok "wrote $ROOT/API.md"
 }

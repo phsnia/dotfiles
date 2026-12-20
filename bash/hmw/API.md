@@ -251,6 +251,14 @@ Prints one of: string, number, boolean, null, object, array.
 
 ## network.sh
 
+### `http_get()`
+
+Print the raw HTTP/1.0 response (headers and body) of a GET request on port 80.
+
+- `host`: Host name to connect to (default: example.com).
+- `path`: Request path (default: /).
+- Returns: 0 on success, 1 when the host cannot be resolved or connected to.
+
 ## stow.sh
 
 Minimal stow for this repo's dots package.
@@ -512,6 +520,23 @@ Each test runs in its own subshell, so state never leaks between tests.
 A failed assert aborts its test; otherwise a test passes when it returns 0.
 - Returns: 0 when all tests pass, 1 otherwise.
 
+## scan.sh
+
+### `show_largest()`
+
+Print the TOP largest folders under a folder, recursing while DEPTH allows.
+
+- `parent`: Folder relative to the scanned path, empty for the top level.
+- `level`: Depth of the folders to print, starting at 1.
+
+### `scan_size()`
+
+Measure every folder under a path and print the largest ones.
+
+- `path`: Folder to scan (default: current folder).
+- `-t`: Number of folders to print per level (default: 15).
+- `-d`: Number of levels to print (default: 1).
+
 ## script.sh
 
 ### `function_names()`
@@ -537,7 +562,7 @@ Print the entry file that loads every module in MODULES.
 
 ### `docgen()`
 
-Regenerate API.md from Kernel/ and script.sh with docgen.
+Regenerate API.md from Kernel/, Plugin/ and script.sh with docgen.
 
 
 ### `smoke()`
