@@ -264,6 +264,12 @@ sync() {
 # These are bootstrap tools, so they are not listed in packages.conf or packages.lock.
 ##
 init() {
+    touch ~/.bashrc
+    PATH_BASHRC="~/dotfiles/linux/.bashrc"
+    STRING="[ -f \"$PATH_BASHRC\" ] && source \"$PATH_BASHRC\""
+
+    grep -qxF "$STRING" ~/.bashrc || echo "$STRING" >> ~/.bashrc
+
     local missing=() tool
     has_cmd apt-get || die "This script supports apt-based systems (Debian/Ubuntu) only."
     (( EUID == 0 )) || has_cmd sudo || die "sudo is missing; run as root: su -c './dot.sh init'"
