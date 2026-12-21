@@ -1,0 +1,11 @@
+services:
+  hello-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hello-server
+    ports:
+      - "${PORT:-3000}:3000"
+    env_file:
+      - .env
+    restart: unless-stopped

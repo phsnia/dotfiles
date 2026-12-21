@@ -1,0 +1,24 @@
+# post/compose.yml
+services:
+  postgres:
+    image: postgres:16
+    container_name: postgres
+    profiles: ["database"]
+    environment:
+      POSTGRES_USER: ${PG_USER:-admin}
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+      POSTGRES_DB: ${PG_DATABASE:-app}
+    env_file:
+      - .env
+    ports:
+      - "${PG_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5 
+
+volumes:
+  postgres_data:
