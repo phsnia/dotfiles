@@ -1,4 +1,12 @@
 include:
-  - ./hello-world/
+  - ./hello-world/compose.yml
+  # databases
   - ./postgre/compose.yml
   - ./mysql/compose.yml
+  # streaming / messaging
+  - ./redis/compose.yml
+  - ./rabbitmq/compose.yml
+  - ./kafka/compose.yml
+  #
+  - ./dbx/compose.yml
+  - ./1panel/compose.yml

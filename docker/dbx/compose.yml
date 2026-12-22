@@ -1,13 +1,13 @@
 services:
   dbx:
-    image: t8y2/dbx:latest
-    container_name: dbx
+    image: ${APP_IMAGE:-t8y2/dbx:latest}
+    container_name: ${CONTAINER_NAME:-dbx}
     restart: unless-stopped
     environment:
-      DBX_PASSWORD: "123456"
+      DBX_PASSWORD: ${DBX_PASSWORD:?Set DBX_PASSWORD in .env}
       DBX_PORT: 4224
     ports:
-      - "4224:4224"
+      - "${DBX_PORT:-4224}:4224"
     volumes:
       - dbx_data:/app/data
 
