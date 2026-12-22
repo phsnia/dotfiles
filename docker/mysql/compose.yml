@@ -3,5 +3,3 @@ services:
     image: mysql
     container_name: mysql-container
     enviroment: 
-
-    

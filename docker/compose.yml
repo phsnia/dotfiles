@@ -1,4 +1,4 @@
 include:
   - ./hello-world/
-  - ./database/postgre/compose.yml
-  - ./database/mysql/compose.yml
+  - ./postgre/compose.yml
+  - ./mysql/compose.yml

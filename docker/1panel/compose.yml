@@ -1,0 +1,18 @@
+services:
+  1panel:
+    image: ${APP_IMAGE:-moelin/1panel:v2.6.1}
+    container_name: ${CONTAINER_NAME:-1panel}
+    restart: always
+    network_mode: host
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${PANEL_BASE_DIR:-/opt}:${PANEL_BASE_DIR:-/opt}
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      PORT: ${APP_PORT:-10086}
+      USERNAME: ${PANEL_USERNAME:-admin}
+      PASSWORD: ${PANEL_PASSWORD:?Set PANEL_PASSWORD in .env}
+      ENTRANCE: ${PANEL_ENTRANCE:-entrance}
+      BASE_DIR: ${PANEL_BASE_DIR:-/opt}
+    labels:
+      createdBy: Apps

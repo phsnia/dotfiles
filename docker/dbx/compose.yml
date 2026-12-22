@@ -1,0 +1,15 @@
+services:
+  dbx:
+    image: t8y2/dbx:latest
+    container_name: dbx
+    restart: unless-stopped
+    environment:
+      DBX_PASSWORD: "123456"
+      DBX_PORT: 4224
+    ports:
+      - "4224:4224"
+    volumes:
+      - dbx_data:/app/data
+
+volumes:
+  dbx_data:

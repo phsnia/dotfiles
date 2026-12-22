@@ -47,3 +47,6 @@ shared/.claude/skills/synced/
 
 # TypeScript / Bun
 node_modules/
+
+# 
+.env

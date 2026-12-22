@@ -1,0 +1,40 @@
+# App container that talks to the self-hosted Supabase stack.
+#
+# The stack itself is NOT defined here — see supa.sh. It runs in
+# ~/.supabase with compose project name `supabase`, which creates the
+# docker network `supabase_default`. This file only joins that network.
+#
+# Start the stack first:
+#   ./supa.sh up
+# Then:
+#   docker compose up -d --build
+
+# Own compose project: the stack uses project `supabase`, so keep them apart
+# (its --remove-orphans must not see this container).
+name: supabase-app
+
+services:
+  app:
+    image: ${APP_IMAGE}
+    container_name: ${CONTAINER_NAME:-app}
+    # No env_file: .env holds the stack's secrets too (POSTGRES_PASSWORD,
+    # JWT_SECRET, ...) and must not be passed wholesale into the app.
+    environment:
+      # Internal DNS of the API gateway. The service is `api-gw`
+      # (container supabase-envoy) with network aliases `envoy` and `kong`.
+      # `localhost` would point at this container, not at Supabase.
+      SUPABASE_URL: http://kong:8000
+      # Keys come from the stack's own vars in .env: legacy HS256 anon key and
+      # the v0.8.x opaque publishable key (empty when node/docker was missing).
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    restart: unless-stopped
+    networks:
+      - supabase
+
+networks:
+  supabase:
+    name: ${SUPABASE_NETWORK:-supabase_default}
+    external: true

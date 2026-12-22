@@ -3,7 +3,7 @@
 # dot.sh — Debian/Ubuntu bootstrap: keep the packages in packages.conf installed and up to date.
 #
 # Built on the hmw bash library (bash/hmw/Kernel): core.sh, str.sh, cli.sh.
-# Manifest: packages.conf, INI-style sections [apt] [pacstall] [flatpak] [mise].
+# Manifest: packages.conf, INI-style sections [apt] [pacstall] [flatpak] [mise] [curl].
 # Lock:     packages.lock, "name=version" per package, written by update/lock.
 #           Commit it: install reproduces it, prune removes what left the manifest.
 #
@@ -20,11 +20,17 @@ trap_errors
 
 MANIFEST="$ROOT/packages.conf"
 LOCK="$ROOT/packages.lock"
-SECTIONS=(apt pacstall flatpak mise)
+SECTIONS=(apt pacstall flatpak mise curl)
 SUDO=""
 (( EUID == 0 )) || SUDO="sudo"
+CURL_STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/dot-curl"
 
 # /// Manifest and lock ///
+
+# Package name of a manifest entry. Entries are a package name, optionally
+# followed by a space-separated argument (for example the install script URL
+# in [curl]).
+entry_name() { printf '%s\n' "${1%%[[:space:]]*}"; }
 
 ##
 # @brief Print the entries of one [section] of an INI-style file, without comments.
@@ -71,11 +77,11 @@ lock_write() {
         printf '[%s]\n' "$s"
         section_usable "$s" || continue
         while IFS= read -r pkg; do
-            if "${s}_installed" "$pkg"; then printf '%s=%s\n' "$pkg" "$("${s}_version" "$pkg")"; fi
+            if "${s}_installed" "$pkg"; then printf '%s=%s\n' "$(entry_name "$pkg")" "$("${s}_version" "$pkg")"; fi
         done < <(section_list "$MANIFEST" "$s")
         # Unlisted but still installed: keep locked so the next update can prune it.
         while IFS= read -r pkg; do
-            grep -qxF -- "$pkg" <(section_list "$MANIFEST" "$s") || ! "${s}_installed" "$pkg" ||
+            grep -qxF -- "$pkg" <(section_list "$MANIFEST" "$s" | while IFS= read -r entry; do entry_name "$entry"; done) || ! "${s}_installed" "$pkg" ||
                 printf '%s=%s\n' "$pkg" "$("${s}_version" "$pkg")"
         done < <(section_list "$LOCK" "$s" | cut -d= -f1)
     done > "$tmp"
@@ -164,6 +170,61 @@ mise_install() {
     mise use -g "$1"
 }
 
+# /// curl (install scripts, manifest entry: name URL [uninstall command]) ///
+#
+# The uninstall command is saved under ~/.local/state/dot-curl at install time
+# so prune can remove the package after it leaves packages.conf.
+
+curl_installed() { has_cmd "$(entry_name "$1")"; }
+curl_version() {
+    local name
+    name=$(entry_name "$1")
+    "$name" --version 2>/dev/null | head -n1 || true
+}
+curl_upgrade() {
+    local entry
+    for entry in "$@"; do curl_install "$entry"; done
+}
+
+curl_install() {
+    local name url uninstall state
+    read -r name url uninstall <<< "$1"
+    if [[ -z ${url:-} ]]; then
+        warn "curl: $name has no install URL in packages.conf"
+        return 1
+    fi
+    info "Installing curl package: $name"
+    curl -fsSL "$url" | sh
+    state="$CURL_STATE_DIR/$name"
+    mkdir -p "$CURL_STATE_DIR"
+    if [[ -n ${uninstall:-} ]]; then
+        printf '%s\n' "$uninstall" > "$state"
+    else
+        rm -f "$state"
+    fi
+}
+
+curl_remove() {
+    local name state cmd
+    name=$(entry_name "$1")
+    state="$CURL_STATE_DIR/$name"
+    if [[ ! -s $state ]]; then
+        warn "curl: no uninstall command recorded for $name; remove it manually"
+        return 1
+    fi
+    cmd=$(cat "$state")
+    info "Removing curl package: $name"
+    if ! sh -c "$cmd"; then
+        warn "curl: uninstall command failed for $name"
+        return 1
+    fi
+    if curl_installed "$name"; then
+        warn "curl: $name is still installed after its uninstall command"
+        return 1
+    fi
+    rm -f "$state"
+}
+
 # /// Sections ///
 
 ##
@@ -182,7 +243,7 @@ section_usable() {
 ##
 prune_section() {
     local section=$1 pkg extras
-    mapfile -t extras < <(comm -23 <(section_list "$LOCK" "$section" | cut -d= -f1 | sort -u) <(section_list "$MANIFEST" "$section" | sort -u))
+    mapfile -t extras < <(comm -23 <(section_list "$LOCK" "$section" | cut -d= -f1 | sort -u) <(section_list "$MANIFEST" "$section" | while IFS= read -r entry; do entry_name "$entry"; done | sort -u))
     (( ${#extras[@]} )) || return 0
     section_usable "$section" || return 0
 
@@ -204,22 +265,23 @@ prune_section() {
 # @param pin 1 to follow the lock, 0 to install the latest.
 ##
 install_section() {
-    local section=$1 pin=$2 pkg want have
+    local section=$1 pin=$2 pkg name want have
     section_usable "$section" || return 0
 
     while IFS= read -r pkg; do
+        name=$(entry_name "$pkg")
         want=""
-        (( pin )) && want=$(lock_get "$section" "$pkg")
+        (( pin )) && want=$(lock_get "$section" "$name")
         if ! "${section}_installed" "$pkg"; then
-            info "Installing $section package: $pkg${want:+ ($want)}"
+            info "Installing $section package: $name${want:+ ($want)}"
             "${section}_install" "$pkg" "$want"
         fi
         (( pin )) || continue
         have=$("${section}_version" "$pkg")
         if [[ -z $want ]]; then
-            warn "$section: $pkg ($have) is not in packages.lock; run './dot.sh lock'"
+            warn "$section: $name ($have) is not in packages.lock; run './dot.sh lock'"
         elif [[ $have != "$want" ]]; then
-            warn "$section: $pkg is $have, packages.lock wants $want"
+            warn "$section: $name is $have, packages.lock wants $want"
         fi
     done < <(section_list "$MANIFEST" "$section")
 }
