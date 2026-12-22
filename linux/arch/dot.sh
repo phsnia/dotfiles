@@ -3,17 +3,17 @@
 # dot.sh — Arch Linux bootstrap: keep the packages in packages.conf installed and up to date.
 #
 # Built on the hmw bash library (bash/hmw/Kernel): core.sh, str.sh, cli.sh.
-# Manifest: packages.conf, INI-style sections [pacman] [aur] [flatpak] [mise].
+# Manifest: packages.conf, INI-style sections [pacman] [paru] [flatpak] [mise].
 # Lock:     packages.lock, "name=version" per package, written by update/lock.
 #           Commit it: install warns when a version differs, prune removes what left the manifest.
-#           Arch keeps no old versions, so pacman and aur packages cannot be pinned.
+#           Arch keeps no old versions, so pacman and paru packages cannot be pinned.
 #
 #   ./dot.sh init | install | update | lock
 
 set -Eeuo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-KERNEL="$ROOT/../../../bash/hmw/Kernel"
+KERNEL="$ROOT/../../bash/hmw/Kernel"
 source "$KERNEL/core.sh"  # ok info warn die has_cmd require_cmd require_file
 source "$KERNEL/str.sh"   # str_trim
 source "$KERNEL/cli.sh"   # cli_init cli_add cli_run
@@ -21,7 +21,7 @@ trap_errors
 
 MANIFEST="$ROOT/packages.conf"
 LOCK="$ROOT/packages.lock"
-SECTIONS=(pacman aur flatpak mise)
+SECTIONS=(pacman paru flatpak mise)
 SUDO=""
 (( EUID == 0 )) || SUDO="sudo"
 
@@ -98,14 +98,14 @@ pacman_install() { $SUDO pacman -S --needed --noconfirm "$1"; }
 # No partial upgrades on Arch: this is always a full system upgrade.
 pacman_upgrade() { $SUDO pacman -Syu --noconfirm; }
 
-# /// aur (paru) ///
+# /// paru (AUR) ///
 
-aur_installed() { pacman_installed "$1"; }
-aur_version() { pacman_version "$1"; }
-aur_remove() { pacman_remove "$1"; }
-aur_install() { paru -S --needed --noconfirm "$1"; }
+paru_installed() { pacman_installed "$1"; }
+paru_version() { pacman_version "$1"; }
+paru_remove() { pacman_remove "$1"; }
+paru_install() { paru -S --needed --noconfirm "$1"; }
 # Upgrades every installed AUR package, not only the listed ones.
-aur_upgrade() { paru -Sua --noconfirm; }
+paru_upgrade() { paru -Sua --noconfirm; }
 
 ##
 # @brief Build paru from the AUR (there is no helper yet to install it with).
@@ -149,14 +149,13 @@ mise_upgrade() { mise upgrade "$@"; }
 
 # Pins to the locked version when there is one; falls back to the manifest entry.
 mise_install() {
-    if [[ -n ${2:-} ]] && mise use -g "${1%%@*}@$2"; then return 0; fi
+    local tool=$1
+    [[ $1 =~ ^([^@]+)@[^@/]+$ ]] && tool=${BASH_REMATCH[1]}
+    if [[ -n ${2:-} ]] && mise use -g "$tool@$2"; then return 0; fi
     mise use -g "$1"
 }
 
 # /// Sections ///
-
-# The command behind a section.
-section_tool() { [[ $1 == aur ]] && printf 'paru\n' || printf '%s\n' "$1"; }
 
 ##
 # @brief Check that the tool behind a section is available, warning when it is not.
@@ -164,7 +163,7 @@ section_tool() { [[ $1 == aur ]] && printf 'paru\n' || printf '%s\n' "$1"; }
 # @param section Section name.
 ##
 section_usable() {
-    has_cmd "$(section_tool "$1")" || { warn "$1 is not available on PATH; run './dot.sh init'; skipping"; return 1; }
+    has_cmd "$1" || { warn "$1 is not available on PATH; run './dot.sh init'; skipping"; return 1; }
 }
 
 ##
@@ -248,7 +247,7 @@ sync() {
     has_cmd pacman || die "This script supports Arch Linux (pacman) only."
     install_section pacman "$1" # provides flatpak
     for s in "${SECTIONS[@]}"; do prune_section "$s"; done
-    for s in aur flatpak mise; do install_section "$s" "$1"; done
+    for s in paru flatpak mise; do install_section "$s" "$1"; done
 }
 
 ##
@@ -257,15 +256,10 @@ sync() {
 # These are bootstrap tools, so they are not listed in packages.conf or packages.lock.
 ##
 init() {
-    local missing=() tool bashrc line
+    local missing=() tool
     has_cmd pacman || die "This script supports Arch Linux (pacman) only."
     (( EUID != 0 )) || die "Run as a normal user: makepkg refuses to build paru as root."
     has_cmd sudo || die "sudo is missing; run as root: pacman -S sudo"
-
-    bashrc=$(cd -- "$ROOT/../.." && pwd)/.bashrc
-    line="[ -f \"$bashrc\" ] && source \"$bashrc\""
-    touch ~/.bashrc
-    grep -qxF -- "$line" ~/.bashrc || echo "$line" >> ~/.bashrc
 
     for tool in base-devel git curl flatpak mise; do pacman -Qq "$tool" >/dev/null 2>&1 || missing+=("$tool"); done
     if (( ${#missing[@]} )); then
@@ -295,7 +289,7 @@ update() {
     info "Upgrading the system"
     pacman_upgrade
     sync 0
-    for s in aur flatpak mise; do upgrade_section "$s"; done
+    for s in paru flatpak mise; do upgrade_section "$s"; done
     lock_write
     ok "Done."
 }

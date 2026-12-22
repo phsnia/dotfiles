@@ -9,7 +9,8 @@
 #   ./bootstrap.sh                         # run every stage
 #   ./bootstrap.sh system dotfiles polkit  # run only the named stages
 #
-# Stages: system, dotfiles, polkit, core, drivers, utilities, devkit, fonts
+# Stages: packages, utilities, devkit, fonts, system, dotfiles, polkit
+# Packages come from dot.sh (packages.conf / packages.lock).
 #
 set -Eeuo pipefail
 
@@ -20,7 +21,7 @@ readonly REPO_DIR="$(cd -- "$DOTFILES_DIR/../.." && pwd)"
 readonly CONFIG_DIR="$HOME/.config"
 readonly DOTFILES_PACKAGE="$REPO_DIR/dots"
 readonly SHARED_SKILLS="$REPO_DIR/shared/.claude/skills"
-readonly PACKAGES_FILE="$DOTFILES_DIR/packages.txt"
+readonly DOT="$DOTFILES_DIR/dot.sh"
 
 # Polkit mount rule is written for this user (override with POLKIT_USER).
 readonly POLKIT_USER="${POLKIT_USER:-phng}"
@@ -47,66 +48,20 @@ step() {
 
 # Helpers
 
-# Install packages that are not already installed.
-#
-# @param {...string} pkg - Package names to install.
-# @example
-#   install_packages git curl neovim
-install_packages() {
-    local pkg
-    local -a missing=()
-
-    for pkg in "$@"; do
-        if ! pacman -Q "$pkg" &>/dev/null; then
-            missing+=("$pkg")
-        fi
-    done
-
-    if ((${#missing[@]})); then
-        sudo pacman -S --needed --noconfirm "${missing[@]}"
-    fi
-}
-
-# Print packages for a stage and manager from packages.txt.
-#
-# @param {string} stage   - Stage name (core, drivers, utilities, ...).
-# @param {string} manager - Package manager (pacman, aur, mise).
-# @example
-#   packages_for core pacman
-packages_for() {
-    local stage="$1" manager="$2"
-    awk -v stage="$stage" -v manager="$manager" '
-        /^[[:space:]]*(#|$)/ { next }
-        $1 == stage && $2 == manager { print $3 }
-    ' "$PACKAGES_FILE"
-}
-
-# Install a stage's packages for one manager, using packages.txt.
-#
-# @param {string} stage            - Stage name.
-# @param {string} [manager=pacman] - Package manager (pacman, aur, mise).
-# @example
-#   install_stage_packages utilities
-#   install_stage_packages devkit aur
-install_stage_packages() {
-    local stage="$1" manager="${2:-pacman}"
-    local -a pkgs=()
-
-    mapfile -t pkgs < <(packages_for "$stage" "$manager")
-    ((${#pkgs[@]})) || return 0
-
-    case "$manager" in
-        pacman) install_packages "${pkgs[@]}" ;;
-        aur)    paru -S --needed --noconfirm "${pkgs[@]}" ;;
-        mise)   mise use -g "${pkgs[@]}" ;;
-        *)
-            err "Unknown package manager for stage $stage: $manager"
-            exit 1
-            ;;
-    esac
-}
-
 # --- Stages ---
+
+# --- Packages ---
+
+# Install dot.sh's own tools, then every package in packages.conf (versions follow packages.lock).
+#
+# @example
+#   packages
+packages() {
+    info "Installing packages with dot.sh..."
+    "$DOT" init
+    "$DOT" install
+    ok "Packages installed."
+}
 
 # --- System: timezone & NTP ---
 
@@ -207,14 +162,13 @@ dotfiles() {
 
 # --- Polkit ---
 
-# Install polkit/udiskie and write the udiskie mount polkit rule for $POLKIT_USER.
+# Write the udiskie mount polkit rule for $POLKIT_USER.
 #
 # @example
 #   polkit
 polkit() {
-    info "Installing polkit / udiskie and configuring mount rules..."
+    info "Configuring polkit mount rules..."
 
-    install_stage_packages polkit
     sudo mkdir -p /etc/polkit-1/rules.d
 
     sudo tee /etc/polkit-1/rules.d/49-mount.rules > /dev/null <<EOF
@@ -231,103 +185,45 @@ EOF
     ok "Polkit rules written to /etc/polkit-1/rules.d/49-mount.rules"
 }
 
-# --- Core packages ---
-
-# Install core system packages (git, base-devel, vim, alacritty).
-#
-# @example
-#   core
-core() {
-    info "Installing core packages..."
-    install_stage_packages core
-    ok "Core packages installed."
-}
-
-# --- Graphics drivers ---
-
-# Install graphics drivers for Intel, AMD, NVIDIA and Nouveau GPUs.
-#
-# @example
-#   drivers
-drivers() {
-    info "Installing graphics drivers..."
-    install_stage_packages drivers
-    ok "Graphics drivers installed."
-}
-
 # --- Utilities ---
 
-# Install window manager, terminal multiplexer, Xorg, audio stack, paru (AUR
-# helper) and AUR apps. Enables the ly display manager.
+# Enable the ly display manager.
 #
 # @example
 #   utilities
 utilities() {
-    info "Installing utilities, window manager and audio..."
-
-    install_stage_packages utilities
-
-    # Configure ly display manager
-    info "Configuring ly..."
+    info "Configuring utilities (ly)..."
     if ! sudo systemctl is-enabled ly@tty1.service &>/dev/null; then
         step 1 "Enabling ly@tty1.service"
         sudo systemctl enable ly@tty1.service
     fi
 
-    # paru (AUR helper) — built from source as the current (non-root) user.
-    if ! command -v paru &>/dev/null; then
-        info "Installing paru..."
-        local paru_dir="$HOME/paru"
-        if [[ ! -d "$paru_dir/.git" ]]; then
-            git clone https://aur.archlinux.org/paru.git "$paru_dir"
-        else
-            git -C "$paru_dir" pull --ff-only
-        fi
-        (cd "$paru_dir" && makepkg -si --noconfirm)
-    fi
-
-    # AUR packages
-    info "Installing AUR packages..."
-    install_stage_packages utilities aur
-
-    ok "Utilities installed."
+    ok "Utilities configured."
 }
 
 # --- Developer kit ---
-# Install development tools: mise, docker, toolchain, Zig, Dotnet, mobile & IDEs.
+# Enable docker and add the user to the docker group.
 #
 # @example
 #   devkit
 devkit() {
-    info "Setting up developer kit..."
-
-    install_stage_packages devkit
-
     info "Configuring Docker..."
     step 1 "Enabling Docker service"
     sudo systemctl enable --now docker
     step 1 "Adding user to docker group"
     sudo usermod -aG docker "$USER"
 
-    step 1 "Installing global mise tools"
-    install_stage_packages devkit mise
-
-    # AUR packages
-    info "Installing AUR packages..."
-    install_stage_packages devkit aur
-
-    ok "Developer kit installation complete."
+    ok "Developer kit configured."
 }
 
 # --- Fonts ---
 
-# Install optional system fonts (Noto, Dejavu, Liberation, + any EXTRA_FONTS).
+# Install the EXTRA_FONTS that are not in the repos.
 #
 # @example
 #   fonts
 fonts() {
     info "Installing fonts..."
-    install_stage_packages fonts
 
     local entry relpath url family filename target_dir
     local -A created_dirs=()
@@ -371,13 +267,22 @@ fonts() {
 main() {
     # makepkg (used by paru and the AUR steps) refuses to run as root.
     ((EUID != 0)) || die "Do not run as root. Run as a normal user (uses sudo internally)."
-    is_file "$PACKAGES_FILE" || die "Missing package list: $PACKAGES_FILE"
+    is_file "$DOT" || die "Missing $DOT"
 
     local stages=("$@")
-    ((${#stages[@]})) || stages=(core drivers utilities devkit fonts system dotfiles polkit)
+    ((${#stages[@]})) || stages=(packages utilities devkit fonts system dotfiles polkit)
 
     info "Updating system..."
     sudo pacman -Syu --needed --noconfirm
+
+    cli_init "bootstrap.sh" "0.1.0" "Arch dotfiles installer; run stages: packages utilities devkit fonts system dotfiles polkit."
+    cli_add packages  "Install packages with dot.sh"            packages
+    cli_add utilities "Enable the ly display manager"           utilities
+    cli_add devkit    "Enable docker, add user to its group"    devkit
+    cli_add fonts     "Install the extra fonts"                 fonts
+    cli_add system    "Set timezone and NTP"                    system
+    cli_add dotfiles  "Link dotfiles, skills and ssh shim"      dotfiles
+    cli_add polkit    "Write the udiskie mount polkit rule"     polkit
 
     local stage
     for stage in "${stages[@]}"; do

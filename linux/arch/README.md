@@ -59,7 +59,9 @@ dotfiles/
     └── arch
         ├── arch-architecture.md
         ├── bootstrap.sh
-        ├── packages.txt
+        ├── dot.sh
+        ├── packages.conf
+        ├── packages.lock
         └── README.md
 ```
 
