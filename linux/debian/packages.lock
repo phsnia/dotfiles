@@ -46,5 +46,3 @@ bun=1.5.0
 claude-code=2.1.353
 herdr=0.9.5
 opencode=2.6.6
-[curl]
-ovis=0.5.19

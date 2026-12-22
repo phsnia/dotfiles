@@ -3,7 +3,7 @@
 # dot.sh — Debian/Ubuntu bootstrap: keep the packages in packages.conf installed and up to date.
 #
 # Built on the hmw bash library (bash/hmw/Kernel): core.sh, str.sh, cli.sh.
-# Manifest: packages.conf, INI-style sections [apt] [pacstall] [flatpak] [mise] [curl].
+# Manifest: packages.conf, INI-style sections [apt] [pacstall] [flatpak] [mise].
 # Lock:     packages.lock, "name=version" per package, written by update/lock.
 #           Commit it: install reproduces it, prune removes what left the manifest.
 #
@@ -20,16 +20,14 @@ trap_errors
 
 MANIFEST="$ROOT/packages.conf"
 LOCK="$ROOT/packages.lock"
-SECTIONS=(apt pacstall flatpak mise curl)
+SECTIONS=(apt pacstall flatpak mise)
 SUDO=""
 (( EUID == 0 )) || SUDO="sudo"
-CURL_STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/dot-curl"
 
 # /// Manifest and lock ///
 
 # Package name of a manifest entry. Entries are a package name, optionally
-# followed by a space-separated argument (for example the install script URL
-# in [curl]).
+# followed by a space-separated argument.
 entry_name() { printf '%s\n' "${1%%[[:space:]]*}"; }
 
 ##
@@ -168,61 +166,6 @@ mise_setup() {
 mise_install() {
     if [[ -n ${2:-} ]] && mise use -g "${1%%@*}@$2"; then return 0; fi
     mise use -g "$1"
-}
-
-# /// curl (install scripts, manifest entry: name URL [uninstall command]) ///
-#
-# The uninstall command is saved under ~/.local/state/dot-curl at install time
-# so prune can remove the package after it leaves packages.conf.
-
-curl_installed() { has_cmd "$(entry_name "$1")"; }
-curl_version() {
-    local name
-    name=$(entry_name "$1")
-    "$name" --version 2>/dev/null | head -n1 || true
-}
-curl_upgrade() {
-    local entry
-    for entry in "$@"; do curl_install "$entry"; done
-}
-
-curl_install() {
-    local name url uninstall state
-    read -r name url uninstall <<< "$1"
-    if [[ -z ${url:-} ]]; then
-        warn "curl: $name has no install URL in packages.conf"
-        return 1
-    fi
-    info "Installing curl package: $name"
-    curl -fsSL "$url" | sh
-    state="$CURL_STATE_DIR/$name"
-    mkdir -p "$CURL_STATE_DIR"
-    if [[ -n ${uninstall:-} ]]; then
-        printf '%s\n' "$uninstall" > "$state"
-    else
-        rm -f "$state"
-    fi
-}
-
-curl_remove() {
-    local name state cmd
-    name=$(entry_name "$1")
-    state="$CURL_STATE_DIR/$name"
-    if [[ ! -s $state ]]; then
-        warn "curl: no uninstall command recorded for $name; remove it manually"
-        return 1
-    fi
-    cmd=$(cat "$state")
-    info "Removing curl package: $name"
-    if ! sh -c "$cmd"; then
-        warn "curl: uninstall command failed for $name"
-        return 1
-    fi
-    if curl_installed "$name"; then
-        warn "curl: $name is still installed after its uninstall command"
-        return 1
-    fi
-    rm -f "$state"
 }
 
 # /// Sections ///
