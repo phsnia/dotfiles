@@ -1,7 +1,7 @@
 # post/compose.yml
 services:
   postgres:
-    image: postgres:16
+    image: ${APP_IMAGE:-postgres:16}
     container_name: postgres
     environment:
       POSTGRES_USER: ${PG_USER:-admin}

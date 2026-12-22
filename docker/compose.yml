@@ -3,6 +3,7 @@ include:
   # databases
   - ./postgre/compose.yml
   - ./mysql/compose.yml
+  - ./ladybug/compose.yml
   # streaming / messaging
   - ./redis/compose.yml
   - ./rabbitmq/compose.yml

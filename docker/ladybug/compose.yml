@@ -1,13 +1,13 @@
 services:
   ladybug:
-    image: ghcr.io/ladybugdb/explorer:0.18.0
-    container_name: ladybug
+    image: ${APP_IMAGE:-ghcr.io/ladybugdb/explorer:0.18.0}
+    container_name: ${CONTAINER_NAME:-ladybug}
     restart: unless-stopped
-    ports:
-      - "1111:8000"
     environment:
-      LBUG_FILE: database.lddb
-      MODE: READ_WRITE
+      LBUG_FILE: ${LBUG_FILE:-database.lddb}
+      MODE: ${LBUG_MODE:-READ_WRITE}
+    ports:
+      - "${LBUG_PORT:-1111}:8000"
     volumes:
       - ladybug_data:/database
 
