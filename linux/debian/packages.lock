@@ -2,6 +2,7 @@
 build-essential=12.12
 git=1:2.47.3-0+deb13u1
 pkg-config=1.8.1-4
+python3-venv=3.13.5-1
 curl=8.14.1-2+deb13u7
 wget=1.25.0-2
 ca-certificates=20250419+deb13u1
@@ -42,7 +43,17 @@ brave-browser-deb=1.99.54-pacstall1
 [flatpak]
 com.rustdesk.RustDesk=0107ce3c438aa0986aeda307558c2e449643359ed361a6cbfb5f627a63ca3fae
 [mise]
+zig=0.17.1
+dotnet=11.0.101
 bun=1.5.0
 claude-code=2.1.353
-herdr=0.9.5
+java=27.0.1.1+4
+odin=dev-2026-12
+rust=1.100.1
+pipx=1.22.0
 opencode=2.6.6
+herdr=0.9.5
+github:ovis-sh/ovis=0.5.18
+npm:@fission-ai/openspec=2.4.1
+pypi:headroom-ai=0.46.0
+tailscale@1.106.6=1.106.6
