@@ -9,5 +9,6 @@ include:
   - ./rabbitmq/compose.yml
   - ./kafka/compose.yml
   #
+  - ./pocketbase/compose.yml
   - ./dbx/compose.yml
   - ./1panel/compose.yml
