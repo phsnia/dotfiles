@@ -8,7 +8,7 @@
 #           Commit it: install warns when a version differs, prune removes what left the manifest.
 #           Arch keeps no old versions, so pacman and paru packages cannot be pinned.
 #
-#   ./dot.sh init | install | update | lock
+#   ./dot.sh init | config | install | update | lock
 
 set -Eeuo pipefail
 
@@ -272,6 +272,76 @@ init() {
 }
 
 ##
+# @brief Point /usr/local/bin/{tailscale,tailscaled} at mise's current binaries.
+#
+# mise keeps every version in its own folder, so the path changes on each
+# upgrade. The systemd unit and sudo use the stable /usr/local/bin links
+# instead. Returns 0 when a link changed, 1 when nothing did (or mise has none).
+##
+tailscale_link() {
+    local bin src cur changed=1
+    has_cmd mise || return 1
+    for bin in tailscale tailscaled; do
+        src=$(mise which "$bin" 2>/dev/null) && [[ -x $src ]] || continue
+        cur=$(readlink "/usr/local/bin/$bin" 2>/dev/null || true)
+        [[ $cur == "$src" ]] && continue
+        $SUDO ln -sfn "$src" "/usr/local/bin/$bin"
+        changed=0
+    done
+    return "$changed"
+}
+
+##
+# @brief Configure tailscaled under systemd; nothing is downloaded.
+#
+# Packages from apt/pacman ship their own unit. For a mise binary the unit is
+# written once and runs the stable /usr/local/bin/tailscaled link, which
+# update (and this command) re-point after an upgrade. Then the service is
+# enabled and started.
+##
+config() {
+    local bin
+    has_cmd systemctl || die "systemd is required."
+    # A masked unit (symlink to /dev/null) cannot be written or started.
+    if [[ $(systemctl is-enabled tailscaled 2>/dev/null) == masked ]]; then
+        info "Unmasking tailscaled"
+        $SUDO systemctl unmask tailscaled
+    fi
+    tailscale_link || true
+    if ! systemctl cat tailscaled.service >/dev/null 2>&1; then
+        if [[ -L /usr/local/bin/tailscaled ]]; then bin=/usr/local/bin/tailscaled
+        else bin=$(command -v tailscaled) || die "tailscaled not found; install tailscale first."
+        fi
+        info "Writing /etc/systemd/system/tailscaled.service ($bin)"
+        $SUDO tee /etc/systemd/system/tailscaled.service >/dev/null <<UNIT
+[Unit]
+Description=Tailscale node agent
+Wants=network-pre.target
+After=network-pre.target NetworkManager.service systemd-resolved.service
+
+[Service]
+ExecStartPre=$bin --cleanup
+ExecStart=$bin --state=/var/lib/tailscale/tailscaled.state --socket=/run/tailscale/tailscaled.sock --port=41641
+ExecStopPost=$bin --cleanup
+Restart=on-failure
+Type=notify
+RuntimeDirectory=tailscale
+RuntimeDirectoryMode=0755
+StateDirectory=tailscale
+StateDirectoryMode=0700
+CacheDirectory=tailscale
+CacheDirectoryMode=0750
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+        $SUDO systemctl daemon-reload
+    fi
+    $SUDO systemctl enable --now tailscaled
+    ok "Done. Join the tailnet with: sudo tailscale up"
+}
+
+##
 # @brief Install what packages.lock says (versions that differ only warn); the lock is not changed.
 ##
 install() {
@@ -290,6 +360,11 @@ update() {
     pacman_upgrade
     sync 0
     for s in paru flatpak mise; do upgrade_section "$s"; done
+    # mise may have moved tailscale to a new folder: re-point the links and restart.
+    if [[ -L /usr/local/bin/tailscaled ]] && tailscale_link; then
+        info "tailscale binary changed; restarting tailscaled"
+        $SUDO systemctl try-restart tailscaled
+    fi
     lock_write
     ok "Done."
 }
@@ -299,6 +374,7 @@ main() {
 
     cli_init "dot.sh" "0.1.0" "Arch dotfiles bootstrap (packages listed in packages.conf)."
     cli_add init    "Install the tools dot.sh needs: base-devel, git, curl, flatpak, mise, paru" init
+    cli_add config  "Configure tailscaled under systemd (no download)" config
     cli_add install "Install what packages.lock says (a mismatch only warns)" install
     cli_add update  "Upgrade, install missing, prune removed, then rewrite packages.lock" update
     cli_add lock    "Rewrite packages.lock from what is installed now" lock_write
