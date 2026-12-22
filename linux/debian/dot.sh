@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #
-# dot.sh — Debian/Ubuntu bootstrap: keep the packages in packages.conf installed and up to date.
+# dot.sh — Debian/Ubuntu system install: keep the apt packages in packages.conf installed and up to date.
 #
 # Built on the hmw bash library (bash/hmw/Kernel): core.sh, str.sh, cli.sh.
-# Manifest: packages.conf, INI-style sections [apt] [pacstall] [flatpak] [mise].
+# Manifest: packages.conf, one [apt] section, one package per line.
 # Lock:     packages.lock, "name=version" per package, written by update/lock.
 #           Commit it: install reproduces it, prune removes what left the manifest.
 #
@@ -13,76 +13,63 @@ set -Eeuo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 KERNEL="$ROOT/../../bash/hmw/Kernel"
-source "$KERNEL/core.sh"  # ok info warn die has_cmd require_cmd require_file
+source "$KERNEL/core.sh"  # ok info warn die has_cmd require_file
 source "$KERNEL/str.sh"   # str_trim
 source "$KERNEL/cli.sh"   # cli_init cli_add cli_run
 trap_errors
 
 MANIFEST="$ROOT/packages.conf"
 LOCK="$ROOT/packages.lock"
-SECTIONS=(apt pacstall flatpak mise)
 SUDO=""
 (( EUID == 0 )) || SUDO="sudo"
 
 # /// Manifest and lock ///
 
-# Package name of a manifest entry. Entries are a package name, optionally
-# followed by a space-separated argument.
-entry_name() { printf '%s\n' "${1%%[[:space:]]*}"; }
-
 ##
-# @brief Print the entries of one [section] of an INI-style file, without comments.
+# @brief Print the package names of the [apt] section of a file, without comments.
 #
 # @param file File to read (a missing file prints nothing).
-# @param section Section name.
 ##
-section_list() {
-    local file=$1 section=$2 line current=""
+apt_list() {
+    local file=$1 line in_apt=0
     [[ -f $file ]] || return 0
     while IFS= read -r line || [[ -n $line ]]; do
         line=$(str_trim "${line%%#*}")
         if [[ $line =~ ^\[([^][]+)\]$ ]]; then
-            current=${BASH_REMATCH[1]}
-        elif [[ -n $line && $current == "$section" ]]; then
+            [[ ${BASH_REMATCH[1]} == apt ]] && in_apt=1 || in_apt=0
+        elif (( in_apt )) && [[ -n $line ]]; then
             printf '%s\n' "$line"
         fi
     done < "$file"
 }
 
-##
-# @brief Print the locked version of a package, or nothing when it is not locked.
-#
-# @param section Section name.
-# @param pkg Package name.
-##
+# Locked version of a package, or nothing.
 lock_get() {
     local line
     while IFS= read -r line; do
-        [[ ${line%%=*} == "$2" ]] && printf '%s\n' "${line#*=}"
-    done < <(section_list "$LOCK" "$1")
+        [[ ${line%%=*} == "$1" ]] && printf '%s\n' "${line#*=}"
+    done < <(apt_list "$LOCK")
     return 0
 }
 
 ##
-# @brief Rewrite the lock file with the installed version of every listed package.
+# @brief Rewrite the lock with the installed version of every listed package.
 #
 # Packages that left packages.conf but are still installed stay locked until pruned.
 ##
 lock_write() {
-    local s pkg tmp
+    local pkg tmp
     tmp=$(mktemp "$LOCK.XXXXXX")
-    for s in "${SECTIONS[@]}"; do
-        printf '[%s]\n' "$s"
-        section_usable "$s" || continue
+    {
+        printf '[apt]\n'
         while IFS= read -r pkg; do
-            if "${s}_installed" "$pkg"; then printf '%s=%s\n' "$(entry_name "$pkg")" "$("${s}_version" "$pkg")"; fi
-        done < <(section_list "$MANIFEST" "$s")
-        # Unlisted but still installed: keep locked so the next update can prune it.
+            ! apt_installed "$pkg" || printf '%s=%s\n' "$pkg" "$(apt_version "$pkg")"
+        done < <(apt_list "$MANIFEST")
         while IFS= read -r pkg; do
-            grep -qxF -- "$pkg" <(section_list "$MANIFEST" "$s" | while IFS= read -r entry; do entry_name "$entry"; done) || ! "${s}_installed" "$pkg" ||
-                printf '%s=%s\n' "$pkg" "$("${s}_version" "$pkg")"
-        done < <(section_list "$LOCK" "$s" | cut -d= -f1)
-    done > "$tmp"
+            grep -qxF -- "$pkg" <(apt_list "$MANIFEST") || ! apt_installed "$pkg" ||
+                printf '%s=%s\n' "$pkg" "$(apt_version "$pkg")"
+        done < <(apt_list "$LOCK" | cut -d= -f1)
+    } > "$tmp"
     mv -f "$tmp" "$LOCK"
     chmod 644 "$LOCK"
     ok "Wrote $LOCK"
@@ -92,159 +79,11 @@ lock_write() {
 
 apt_installed() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'install ok installed'; }
 apt_version() { dpkg-query -W -f='${Version}' "$1"; }
-apt_setup() { $SUDO apt-get update; }
+
 # Pinned install (apt-get pkg=version); falls back to the current version when it is gone from the repos.
 apt_install() {
     if [[ -n ${2:-} ]] && $SUDO apt-get install -y "$1=$2"; then return 0; fi
     $SUDO apt-get install -y "$1"
-}
-apt_remove() { $SUDO apt-get purge -y "$1"; }
-apt_upgrade() { $SUDO apt-get install -y --only-upgrade "$@"; }
-
-# /// pacstall ///
-
-pacstall_installed() { pacstall -Ci "$1" >/dev/null 2>&1; }
-pacstall_version() { sed -n 's/^_version="\(.*\)"$/\1/p' "/var/lib/pacstall/metadata/$1"; }
-pacstall_remove() { pacstall -P -R "$1"; }
-
-pacstall_setup() {
-    has_cmd pacstall && return 0
-    info "Installing pacstall"
-    bash -c "$(curl -fsSL https://pacstall.dev/q/install)"
-    hash -r
-}
-
-# pacstall has no version flag: always the repo's current pacscript.
-pacstall_install() { pacstall -P -I "$1"; }
-
-# pacstall's upgrade calls `stty -g`, so it needs a TTY.
-pacstall_upgrade() {
-    if [[ -t 0 ]]; then
-        pacstall -P -Up
-    elif has_cmd script; then
-        script -qec "pacstall -P -Up" /dev/null
-    else
-        warn "pacstall upgrade requires a TTY; skipping"
-    fi
-}
-
-# /// flatpak ///
-
-flatpak_installed() { flatpak info --user "$1" >/dev/null 2>&1; }
-flatpak_version() { flatpak info --user --show-commit "$1"; }
-flatpak_remove() { flatpak uninstall -y --user "$1"; }
-flatpak_upgrade() { flatpak update -y --user "$@"; }
-
-flatpak_setup() {
-    has_cmd flatpak || return 0
-    flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-}
-
-# Pins to the locked commit when there is one; keeps the latest if the pin fails.
-flatpak_install() {
-    flatpak install -y --user flathub "$1"
-    [[ -z ${2:-} ]] || flatpak update -y --user --commit="$2" "$1" || true
-}
-
-# /// mise (tools, e.g. node@lts) ///
-
-mise_installed() { mise where "$1" >/dev/null 2>&1; }
-mise_version() { local d; d=$(mise where "$1"); printf '%s\n' "${d##*/}"; }
-mise_remove() { mise unuse -g "$1"; }
-mise_upgrade() { mise upgrade "$@"; }
-
-mise_setup() {
-    if ! has_cmd mise; then
-        info "Installing mise"
-        curl -fsSL https://mise.run | sh
-        export PATH="$HOME/.local/bin:$PATH"
-    fi
-    has_cmd mise || warn "mise is not on PATH yet; add ~/.local/bin to PATH"
-}
-
-# Pins to the locked version when there is one; falls back to the manifest entry.
-mise_install() {
-    if [[ -n ${2:-} ]] && mise use -g "${1%%@*}@$2"; then return 0; fi
-    mise use -g "$1"
-}
-
-# /// Sections ///
-
-##
-# @brief Check that the tool behind a section is available, warning when it is not.
-#
-# @param section Section name.
-##
-section_usable() {
-    has_cmd "${1/#apt/apt-get}" || { warn "$1 is not available on PATH; run './dot.sh init'; skipping"; return 1; }
-}
-
-##
-# @brief Uninstall packages recorded in the lock but no longer listed in packages.conf.
-#
-# @param section Section name.
-##
-prune_section() {
-    local section=$1 pkg extras
-    mapfile -t extras < <(comm -23 <(section_list "$LOCK" "$section" | cut -d= -f1 | sort -u) <(section_list "$MANIFEST" "$section" | while IFS= read -r entry; do entry_name "$entry"; done | sort -u))
-    (( ${#extras[@]} )) || return 0
-    section_usable "$section" || return 0
-
-    info "Removing $section package(s) no longer in packages.conf: ${extras[*]}"
-    for pkg in "${extras[@]}"; do
-        if "${section}_installed" "$pkg"; then
-            "${section}_remove" "$pkg" || warn "$section: failed to remove $pkg"
-        fi
-    done
-}
-
-##
-# @brief Install the listed packages of a section that are missing.
-#
-# With pin, missing packages are installed at their locked version, and every
-# listed package is compared with the lock: a difference only warns.
-#
-# @param section Section name.
-# @param pin 1 to follow the lock, 0 to install the latest.
-##
-install_section() {
-    local section=$1 pin=$2 pkg name want have
-    section_usable "$section" || return 0
-
-    while IFS= read -r pkg; do
-        name=$(entry_name "$pkg")
-        want=""
-        (( pin )) && want=$(lock_get "$section" "$name")
-        if ! "${section}_installed" "$pkg"; then
-            info "Installing $section package: $name${want:+ ($want)}"
-            "${section}_install" "$pkg" "$want"
-        fi
-        (( pin )) || continue
-        have=$("${section}_version" "$pkg")
-        if [[ -z $want ]]; then
-            warn "$section: $name ($have) is not in packages.lock; run './dot.sh lock'"
-        elif [[ $have != "$want" ]]; then
-            warn "$section: $name is $have, packages.lock wants $want"
-        fi
-    done < <(section_list "$MANIFEST" "$section")
-}
-
-##
-# @brief Upgrade the listed packages of a section that are installed.
-#
-# @param section Section name.
-##
-upgrade_section() {
-    local section=$1 pkg listed installed=()
-    mapfile -t listed < <(section_list "$MANIFEST" "$section")
-    section_usable "$section" || return 0
-
-    for pkg in "${listed[@]}"; do
-        ! "${section}_installed" "$pkg" || installed+=("$pkg")
-    done
-    (( ${#installed[@]} )) || return 0
-    info "Upgrading $section packages"
-    "${section}_upgrade" "${installed[@]}"
 }
 
 # /// Commands ///
@@ -252,43 +91,50 @@ upgrade_section() {
 ##
 # @brief Install missing packages and prune removed ones, following the lock or not.
 #
+# With pin, missing packages are installed at their locked version and every
+# listed package is compared with the lock: a difference only warns.
+#
 # @param pin 1 to follow packages.lock, 0 to install the latest.
 ##
 sync() {
-    local s
+    local pin=$1 pkg want have extras
     has_cmd apt-get || die "This script supports apt-based systems (Debian/Ubuntu) only."
-    apt_setup
-    install_section apt "$1" # provides flatpak
-    for s in "${SECTIONS[@]}"; do prune_section "$s"; done
-    for s in flatpak pacstall mise; do install_section "$s" "$1"; done
+    $SUDO apt-get update
+
+    mapfile -t extras < <(comm -23 <(apt_list "$LOCK" | cut -d= -f1 | sort -u) <(apt_list "$MANIFEST" | sort -u))
+    if (( ${#extras[@]} )); then
+        info "Removing package(s) no longer in packages.conf: ${extras[*]}"
+        for pkg in "${extras[@]}"; do
+            ! apt_installed "$pkg" || $SUDO apt-get purge -y "$pkg" || warn "failed to remove $pkg"
+        done
+    fi
+
+    while IFS= read -r pkg; do
+        want=""
+        (( pin )) && want=$(lock_get "$pkg")
+        if ! apt_installed "$pkg"; then
+            info "Installing $pkg${want:+ ($want)}"
+            apt_install "$pkg" "$want" || { warn "failed to install $pkg"; continue; }
+        fi
+        (( pin )) || continue
+        have=$(apt_version "$pkg")
+        if [[ -z $want ]]; then
+            warn "$pkg ($have) is not in packages.lock; run './dot.sh lock'"
+        elif [[ $have != "$want" ]]; then
+            warn "$pkg is $have, packages.lock wants $want"
+        fi
+    done < <(apt_list "$MANIFEST")
 }
 
 ##
-# @brief Install the tools dot.sh itself needs (sudo, curl, flatpak, pacstall, mise) when missing.
-#
-# These are bootstrap tools, so they are not listed in packages.conf or packages.lock.
+# @brief Make sure sudo is available (a fresh Debian image may not ship it).
 ##
 init() {
-    touch ~/.bashrc
-    PATH_BASHRC="~/dotfiles/linux/.bashrc"
-    STRING="[ -f \"$PATH_BASHRC\" ] && source \"$PATH_BASHRC\""
-
-    grep -qxF "$STRING" ~/.bashrc || echo "$STRING" >> ~/.bashrc
-
-    local missing=() tool
     has_cmd apt-get || die "This script supports apt-based systems (Debian/Ubuntu) only."
-    (( EUID == 0 )) || has_cmd sudo || die "sudo is missing; run as root: su -c './dot.sh init'"
-
-    for tool in sudo curl flatpak; do has_cmd "$tool" || missing+=("$tool"); done
-    if (( ${#missing[@]} )); then
-        info "Installing ${missing[*]}"
-        apt_setup
-        $SUDO apt-get install -y "${missing[@]}"
+    if (( EUID != 0 )) && ! has_cmd sudo; then
+        die "sudo is missing; run as root: su -c 'apt-get install -y sudo'"
     fi
-    flatpak_setup
-    pacstall_setup
-    mise_setup
-    ok "Done."
+    ok "Ready."
 }
 
 ##
@@ -300,12 +146,18 @@ install() {
 }
 
 ##
-# @brief Install missing packages, prune removed ones, upgrade everything, then rewrite the lock.
+# @brief Install missing packages, prune removed ones, upgrade the listed ones, then rewrite the lock.
 ##
 update() {
-    local s
+    local pkgs=() pkg
     sync 0
-    for s in "${SECTIONS[@]}"; do upgrade_section "$s"; done
+    while IFS= read -r pkg; do
+        ! apt_installed "$pkg" || pkgs+=("$pkg")
+    done < <(apt_list "$MANIFEST")
+    if (( ${#pkgs[@]} )); then
+        info "Upgrading packages"
+        $SUDO apt-get install -y --only-upgrade "${pkgs[@]}"
+    fi
     lock_write
     ok "Done."
 }
@@ -313,8 +165,8 @@ update() {
 main() {
     require_file "$MANIFEST"
 
-    cli_init "dot.sh" "0.1.0" "Debian dotfiles bootstrap (packages listed in packages.conf)."
-    cli_add init    "Install the tools dot.sh needs: sudo, curl, flatpak, pacstall, mise" init
+    cli_init "dot.sh" "0.2.0" "Debian system install (apt packages listed in packages.conf)."
+    cli_add init    "Check that sudo is available" init
     cli_add install "Install the versions in packages.lock (a mismatch only warns)" install
     cli_add update  "Install missing, prune removed, upgrade, then rewrite packages.lock" update
     cli_add lock    "Rewrite packages.lock from what is installed now" lock_write
