@@ -6,7 +6,7 @@
 #   ./bootstrap.sh                    # run every stage
 #   ./bootstrap.sh system docker      # run only the named stages
 #
-# Stages: packages, system, docker
+# Stages: packages, system, docker, ssh, github, i3, alacritty
 # Packages come from dot.sh (packages.conf / packages.lock).
 #
 set -Eeuo pipefail
@@ -15,6 +15,7 @@ set -Eeuo pipefail
 
 readonly DOTFILES_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 readonly REPO_DIR="$(cd -- "$DOTFILES_DIR/../.." && pwd)"
+readonly CONFIG_DIR="$HOME/.config"
 readonly DOT="$DOTFILES_DIR/dot.sh"
 
 # Source framework (brings in core.sh: ok, err, warn, info, die, is_file, etc.)
@@ -78,6 +79,153 @@ docker_setup() {
     ok "Docker configured."
 }
 
+# --- Dotfiles: ssh, github, i3 ---
+
+# stow helpers: backup_path, link_config.
+source "$REPO_DIR/bash/hmw/Kernel/stow.sh"
+
+# Link dots/ssh into ~/.config/ssh and point ~/.ssh/config at it.
+#
+# ~/.ssh cannot be linked wholesale (private keys live there), and ssh has no
+# XDG support, so ~/.ssh/config gets a one-line Include shim.
+#
+# @example
+#   ssh_setup
+ssh_setup() {
+    info "Configuring ssh..."
+    local include="Include ~/.config/ssh/config"
+
+    ensure_dir "$CONFIG_DIR"
+    link_config "$REPO_DIR/dots/ssh" "$CONFIG_DIR/ssh"
+
+    mkdir -p "$HOME/.ssh"
+    chmod 700 "$HOME/.ssh"
+    if [[ ! -e "$HOME/.ssh/config" ]]; then
+        step 1 "Creating ~/.ssh/config shim"
+        printf '%s\n' "$include" >"$HOME/.ssh/config"
+        chmod 600 "$HOME/.ssh/config"
+    elif ! grep -qF '~/.config/ssh/config' "$HOME/.ssh/config"; then
+        warn "~/.ssh/config exists without the dotfiles include; add:"
+        warn "  $include"
+    fi
+
+    # Seed the gitignored ssh/local so the include always resolves.
+    if [[ ! -f "$CONFIG_DIR/ssh/local" ]]; then
+        step 1 "Seeding ~/.config/ssh/local from local.example"
+        install -m 600 "$CONFIG_DIR/ssh/local.example" "$CONFIG_DIR/ssh/local"
+    fi
+    ok "ssh configured."
+}
+
+# Link dots/git, write the git identity, and make an ed25519 key for GitHub.
+#
+# The identity comes from GIT_NAME / GIT_EMAIL, or is asked for on a terminal.
+# The key gets a passphrase prompt on a terminal and none otherwise.
+# Nothing is sent to GitHub: add the printed public key there yourself.
+#
+# @example
+#   GIT_NAME="Ada" GIT_EMAIL="ada@example.com" ./bootstrap.sh github
+github_setup() {
+    info "Configuring git and GitHub..."
+    local name="${GIT_NAME:-}" email="${GIT_EMAIL:-}" key="$HOME/.ssh/id_ed25519"
+
+    has_cmd git || die "git is not installed; run './bootstrap.sh packages' first."
+    ensure_dir "$CONFIG_DIR"
+    link_config "$REPO_DIR/dots/git" "$CONFIG_DIR/git"
+
+    local local_cfg="$CONFIG_DIR/git/local"
+    if [[ ! -f "$local_cfg" ]]; then
+        if [[ -t 0 ]]; then
+            [[ -n $name ]] || read -r -p "Git user.name: " name
+            [[ -n $email ]] || read -r -p "Git user.email: " email
+        fi
+        if [[ -n $name && -n $email ]]; then
+            step 1 "Writing git identity to ~/.config/git/local"
+            printf '[user]\n\tname = %s\n\temail = %s\n' "$name" "$email" >"$local_cfg"
+        else
+            warn "No git identity; set GIT_NAME and GIT_EMAIL, or edit ~/.config/git/local"
+            install -m 600 "$CONFIG_DIR/git/local.example" "$local_cfg"
+        fi
+        chmod 600 "$local_cfg"
+    fi
+
+    mkdir -p "$HOME/.ssh"
+    chmod 700 "$HOME/.ssh"
+    if [[ ! -f "$key" ]]; then
+        step 1 "Generating $key"
+        email=$(git config user.email || true)
+        if [[ -t 0 ]]; then
+            ssh-keygen -t ed25519 -C "${email:-$USER@$(hostname)}" -f "$key"
+        else
+            ssh-keygen -t ed25519 -C "${email:-$USER@$(hostname)}" -f "$key" -N ""
+        fi
+    fi
+
+    ok "Add this public key at https://github.com/settings/ssh/new :"
+    cat "$key.pub"
+    info "Then verify the host fingerprint and run: ssh -T git@github.com"
+}
+
+# Link dots/i3 into ~/.config/i3; start i3 from ~/.xinitrc when there is none.
+#
+# Needs the i3 package from packages.conf (run the packages stage first).
+#
+# @example
+#   i3_setup
+i3_setup() {
+    info "Configuring i3..."
+    has_cmd i3 || die "i3 is not installed; run './bootstrap.sh packages' first."
+
+    ensure_dir "$CONFIG_DIR"
+    link_config "$REPO_DIR/dots/i3" "$CONFIG_DIR/i3"
+
+    if [[ ! -e "$HOME/.xinitrc" ]]; then
+        step 1 "Writing ~/.xinitrc (startx runs i3)"
+        printf 'exec i3\n' >"$HOME/.xinitrc"
+    fi
+    ok "i3 configured. Start it with: startx"
+}
+
+# Write ~/.config/alacritty/alacritty.toml with the default font.
+#
+# The shared dots/alacritty config sets Comic Mono and imports generated
+# colours, neither of which exists on Debian, so this writes its own: no
+# [font] table, which leaves Alacritty on its default font and size.
+#
+# @example
+#   alacritty_setup
+alacritty_setup() {
+    info "Configuring alacritty..."
+    has_cmd alacritty || die "alacritty is not installed; run './bootstrap.sh packages' first."
+
+    local dir="$CONFIG_DIR/alacritty" dest="$CONFIG_DIR/alacritty/alacritty.toml"
+    local marker="# Generated by linux/debian/bootstrap.sh; default font."
+
+    ensure_dir "$dir"
+    if is_link "$dest"; then
+        rm -f "$dest"
+    elif [[ -f $dest ]] && ! grep -qF "$marker" "$dest"; then
+        local backup
+        backup="$(backup_path "$dest")"
+        step 1 "Backing up existing $dest -> $backup"
+        ensure_dir "$(dirname "$backup")"
+        rm -rf "$backup"
+        mv "$dest" "$backup"
+    fi
+
+    cat >"$dest" <<TOML
+$marker
+[window]
+opacity = 0.85
+
+[[keyboard.bindings]]
+key = "Return"
+mods = "Shift"
+chars = "\\u001B\\r"
+TOML
+    ok "alacritty configured (default font)."
+}
+
 # /// Main ///
 # Entry point: run the requested stages (or all of them).
 #
@@ -90,12 +238,16 @@ main() {
     is_file "$DOT" || die "Missing $DOT"
 
     local stages=("$@")
-    ((${#stages[@]})) || stages=(packages system docker)
+    ((${#stages[@]})) || stages=(packages system docker ssh github i3 alacritty)
 
-    cli_init "bootstrap.sh" "0.1.0" "Debian dotfiles installer; run stages: packages system docker."
+    cli_init "bootstrap.sh" "0.1.0" "Debian dotfiles installer; run stages: packages system docker ssh github i3 alacritty."
     cli_add packages "Upgrade the system, install packages with dot.sh" packages
     cli_add system   "Set timezone and NTP"                             system
     cli_add docker   "Enable docker, add user to its group"             docker_setup
+    cli_add ssh      "Link ssh config and the ~/.ssh/config shim"       ssh_setup
+    cli_add github   "Link git config, write identity, make an ssh key" github_setup
+    cli_add i3       "Link the i3 config, write ~/.xinitrc"             i3_setup
+    cli_add alacritty "Write the alacritty config (default font)"       alacritty_setup
 
     local stage
     for stage in "${stages[@]}"; do
