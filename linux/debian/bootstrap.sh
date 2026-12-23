@@ -6,7 +6,7 @@
 #   ./bootstrap.sh                    # run every stage
 #   ./bootstrap.sh system docker      # run only the named stages
 #
-# Stages: packages, system, docker, ssh, github, i3, alacritty
+# Stages: packages, system, docker, ssh, github, i3, alacritty, data
 # Packages come from dot.sh (packages.conf / packages.lock).
 #
 set -Eeuo pipefail
@@ -239,6 +239,67 @@ TOML
     ok "alacritty configured (default font)."
 }
 
+# --- Data: 30 GB /d for Docker ---
+
+# Create a 30 GB ext4 image on /, mount it at /d and move Docker's data there.
+#
+# Containers stop during the copy. The old /var/lib/docker is kept.
+# Failures are checked explicitly: main's `||` disables errexit in stages.
+#
+# @example
+#   data_setup
+data_setup() {
+    info "Configuring /d (30 GB) for Docker..."
+    local img="/var/lib/docker-data.img" mp="/d" root="/d/docker"
+    local json="/etc/docker/daemon.json" dropin="/etc/systemd/system/docker.service.d"
+
+    if [[ -e $json ]] && ! grep -qF "\"$root\"" "$json"; then
+        die "$json already exists; set \"data-root\": \"$root\" there yourself."
+    fi
+
+    if ! sudo test -e "$img"; then
+        step 1 "Creating $img"
+        sudo fallocate -l 30G "$img.tmp" &&
+            sudo chmod 600 "$img.tmp" &&
+            sudo mkfs.ext4 -q -F -m 0 -E nodiscard -L docker-data "$img.tmp" &&
+            sudo mv "$img.tmp" "$img" || die "Failed to create $img"
+    fi
+
+    sudo mkdir -p "$mp" || die "Failed to create $mp"
+    if ! grep -qF "$img $mp " /etc/fstab; then
+        step 1 "Appending fstab entry"
+        printf '\n# Docker data (30 GB image)\n%s\n' "$img $mp ext4 loop,nofail,X-fstrim.notrim 0 0" |
+            sudo tee -a /etc/fstab >/dev/null || die "Failed to update /etc/fstab"
+    fi
+    sudo systemctl daemon-reload
+    findmnt -M "$mp" >/dev/null || sudo mount "$mp" || die "Failed to mount $mp"
+
+    if [[ -e $json ]]; then
+        ok "Docker is already configured to use $root."
+        return
+    fi
+
+    step 1 "Stopping Docker and copying /var/lib/docker to $root"
+    sudo systemctl stop docker.socket docker.service || die "Failed to stop Docker"
+    if ! { sudo rm -rf "$root" && sudo cp -ax /var/lib/docker "$root"; }; then
+        sudo systemctl start docker
+        die "Copy failed; Docker still uses /var/lib/docker."
+    fi
+
+    # Without /d mounted, Docker must not start on an empty directory.
+    step 1 "Pointing Docker at $root"
+    sudo mkdir -p /etc/docker "$dropin" &&
+        printf '[Unit]\nRequiresMountsFor=%s\n' "$mp" |
+        sudo tee "$dropin/data-root.conf" >/dev/null &&
+        printf '{\n  "data-root": "%s"\n}\n' "$root" | sudo tee "$json" >/dev/null ||
+        die "Failed to write Docker config"
+    sudo systemctl daemon-reload
+    sudo systemctl start docker || die "Docker failed to start; see: journalctl -u docker"
+    [[ $(sudo docker info --format '{{.DockerRootDir}}') == "$root" ]] ||
+        die "Docker is not using $root"
+    ok "Docker data is in $root. Old copy kept in /var/lib/docker."
+}
+
 # /// Main ///
 # Entry point: run the requested stages (or all of them).
 #
@@ -251,16 +312,17 @@ main() {
     is_file "$DOT" || die "Missing $DOT"
 
     local stages=("$@")
-    ((${#stages[@]})) || stages=(packages system docker ssh github i3 alacritty)
+    ((${#stages[@]})) || stages=(packages system docker ssh github i3 alacritty data)
 
-    cli_init "bootstrap.sh" "0.1.0" "Debian dotfiles installer; run stages: packages system docker ssh github i3 alacritty."
-    cli_add packages "Upgrade the system, install packages with dot.sh" packages
-    cli_add system   "Set timezone and NTP"                             system
-    cli_add docker   "Enable docker, add user to its group"             docker_setup
-    cli_add ssh      "Link ssh config and the ~/.ssh/config shim"       ssh_setup
-    cli_add github   "Link git config, write identity, make an ssh key" github_setup
-    cli_add i3       "Link the i3 config, write ~/.xinitrc"             i3_setup
+    cli_init "bootstrap.sh" "0.1.0" "Debian dotfiles installer; run stages: packages system docker ssh github i3 alacritty data."
+    cli_add packages  "Upgrade the system, install packages with dot.sh" packages
+    cli_add system    "Set timezone and NTP"                             system
+    cli_add docker    "Enable docker, add user to its group"             docker_setup
+    cli_add ssh       "Link ssh config and the ~/.ssh/config shim"       ssh_setup
+    cli_add github    "Link git config, write identity, make an ssh key" github_setup
+    cli_add i3        "Link the i3 config, write ~/.xinitrc"             i3_setup
     cli_add alacritty "Write the alacritty config (default font)"       alacritty_setup
+    cli_add data      "Create 30 GB /d and move Docker data there"       data_setup
 
     local stage
     for stage in "${stages[@]}"; do

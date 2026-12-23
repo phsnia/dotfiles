@@ -3,6 +3,7 @@ services:
   postgres:
     image: ${APP_IMAGE:-postgres:16}
     container_name: postgres
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${PG_USER:-admin}
       POSTGRES_PASSWORD: ${PG_PASSWORD}
