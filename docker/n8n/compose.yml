@@ -1,0 +1,24 @@
+services:
+  n8n:
+    image: ${APP_IMAGE:-n8nio/n8n:3.7.5}
+    container_name: ${CONTAINER_NAME:-n8n}
+    restart: unless-stopped
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Set N8N_ENCRYPTION_KEY in .env}
+      GENERIC_TIMEZONE: ${N8N_TIMEZONE:-Asia/Ho_Chi_Minh}
+      TZ: ${N8N_TIMEZONE:-Asia/Ho_Chi_Minh}
+      WEBHOOK_URL: http://localhost:${N8N_PORT:-5678}/
+    ports:
+      # Localhost only: the first visitor creates the owner account.
+      - "0.0.0.0:${N8N_PORT:-5678}:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:5678/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  n8n_data:

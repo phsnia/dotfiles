@@ -11,4 +11,5 @@ include:
   #
   - ./pocketbase/compose.yml
   - ./dbx/compose.yml
-  # - ./1panel/compose.yml
+  - ./n8n/compose.yml
+  - ./1panel/compose.yml
