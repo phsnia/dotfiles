@@ -1,0 +1,17 @@
+[scoop]
+fzf=0.76.0
+glazewm=3.10.1
+obs-studio=33.0.3
+zed=1.33.0
+zellij=0.46.1
+vscode=1.143.1
+dotnet-sdk-lts=10.0.405
+python312=3.12.10
+yazi=26.9.1
+neatdownloadmanager=1.4
+[winget]
+Brave.Brave=159.1.101.68
+BlenderFoundation.Blender.LTS.4.5=4.5.10
+xpf0000.FlyEnv=4.21.2
+HiBitSoftware.HiBitUninstaller=4.0.10
+Roblox.Roblox=0.747

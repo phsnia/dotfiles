@@ -279,7 +279,8 @@ definition.
 
 `install-software.ps1` follows the same verify-first contract as the bootstrap
 stages but runs standalone, as a normal user (no elevation). The package ids
-live in `package.txt` (`<tool> <id>` per line, `#` for comments).
+live in `packages.conf` (`[scoop]` and `[winget]` sections, one id per line, `#`
+for comments), shared with `dot.ps1`.
 
 | Component | Verify check | Skip means | Error policy |
 | --- | --- | --- | --- |

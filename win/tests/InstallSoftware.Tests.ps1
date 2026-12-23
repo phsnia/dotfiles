@@ -26,7 +26,7 @@ Describe "install-software (Pester)" {
             Downloads   = Join-Path $script:TempRoot 'Downloads'
             StateDir    = Join-Path $script:TempRoot '.dotfiles'
             StateFile   = Join-Path $script:TempRoot '.dotfiles\software.state.json'
-            PackageFile = Join-Path $winRoot 'package.txt'
+            PackageFile = Join-Path $winRoot 'packages.conf'
             QtEmu       = 'https://example.invalid/qtemu.exe'
         }
         $script:Software = [System.Collections.Generic.List[object]]::new()

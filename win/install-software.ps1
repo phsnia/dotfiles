@@ -24,7 +24,7 @@ $Config = @{
     Downloads   = Join-Path $env:USERPROFILE 'Downloads'
     StateDir    = Join-Path $env:USERPROFILE '.dotfiles'
     StateFile   = Join-Path $env:USERPROFILE '.dotfiles\software.state.json'
-    PackageFile = Join-Path $PSScriptRoot 'package.txt'
+    PackageFile = Join-Path $PSScriptRoot 'packages.conf'
     QtEmu       = 'https://github.com/MateuszKrawczuk/QtEmu/releases/download/2.1.1/qtemu.exe'
 }
 
@@ -77,7 +77,7 @@ function Test-ScoopPackage {
     $LASTEXITCODE -eq 0
 }
 
-# Read the package ids for one tool from package.txt.
+# Read the package ids of one [section] of packages.conf.
 #
 # @param {string} Tool - scoop or winget.
 # @return {string[]} Package ids in file order.
@@ -85,8 +85,11 @@ function Test-ScoopPackage {
 #   Get-PackageList -Tool scoop
 function Get-PackageList {
     param([string]$Tool)
+    $section = ''
     foreach ($line in Get-Content $Config.PackageFile) {
-        if ($line.Trim() -match "^$Tool\s+(\S.*)$") { $Matches[1].Trim() }
+        $text = ($line -replace '#.*').Trim()
+        if ($text -match '^\[(.+)\]$') { $section = $Matches[1] }
+        elseif ($text -and $section -eq $Tool) { $text }
     }
 }
 
