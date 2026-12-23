@@ -3,7 +3,7 @@
 # dot.sh — Debian/Ubuntu bootstrap: keep the packages in packages.conf installed and up to date.
 #
 # Built on the hmw bash library (bash/hmw/Kernel): core.sh, str.sh, cli.sh.
-# Manifest: packages.conf, INI-style sections [apt] [pacstall] [flatpak] [mise].
+# Manifest: packages.conf, INI-style sections [apt] [flatpak] [mise].
 # Lock:     packages.lock, "name=version" per package, written by update/lock.
 #           Commit it: install reproduces it, prune removes what left the manifest.
 #
@@ -20,7 +20,7 @@ trap_errors
 
 MANIFEST="$ROOT/packages.conf"
 LOCK="$ROOT/packages.lock"
-SECTIONS=(apt pacstall flatpak mise)
+SECTIONS=(apt flatpak mise)
 SUDO=""
 (( EUID == 0 )) || SUDO="sudo"
 
@@ -101,32 +101,6 @@ apt_install() {
 apt_remove() { $SUDO apt-get purge -y "$1"; }
 apt_upgrade() { $SUDO apt-get install -y --only-upgrade "$@"; }
 
-# /// pacstall ///
-
-pacstall_installed() { pacstall -Ci "$1" >/dev/null 2>&1; }
-pacstall_version() { sed -n 's/^_version="\(.*\)"$/\1/p' "/var/lib/pacstall/metadata/$1"; }
-pacstall_remove() { pacstall -P -R "$1"; }
-
-pacstall_setup() {
-    has_cmd pacstall && return 0
-    info "Installing pacstall"
-    bash -c "$(curl -fsSL https://pacstall.dev/q/install)"
-    hash -r
-}
-
-# pacstall has no version flag: always the repo's current pacscript.
-pacstall_install() { pacstall -P -I "$1"; }
-
-# pacstall's upgrade calls `stty -g`, so it needs a TTY.
-pacstall_upgrade() {
-    if [[ -t 0 ]]; then
-        pacstall -P -Up
-    elif has_cmd script; then
-        script -qec "pacstall -P -Up" /dev/null
-    else
-        warn "pacstall upgrade requires a TTY; skipping"
-    fi
-}
 
 # /// flatpak ///
 
@@ -159,7 +133,15 @@ mise_setup() {
         curl -fsSL https://mise.run | sh
         export PATH="$HOME/.local/bin:$PATH"
     fi
-    has_cmd mise || warn "mise is not on PATH yet; add ~/.local/bin to PATH"
+    if has_cmd mise; then
+        local bashrc="$HOME/.bashrc" line='eval "$(mise activate bash)"'
+        if ! grep -Fqx -- "$line" "$bashrc" 2>/dev/null; then
+            printf '\n%s\n' "$line" >> "$bashrc"
+            info "Added mise activation to $bashrc"
+        fi
+    else
+        warn "mise is not on PATH yet; add ~/.local/bin to PATH"
+    fi
 }
 
 # Pins to the locked version when there is one; falls back to the manifest entry.
@@ -260,11 +242,11 @@ sync() {
     apt_setup
     install_section apt "$1" # provides flatpak
     for s in "${SECTIONS[@]}"; do prune_section "$s"; done
-    for s in flatpak pacstall mise; do install_section "$s" "$1"; done
+    for s in flatpak mise; do install_section "$s" "$1"; done
 }
 
 ##
-# @brief Install the tools dot.sh itself needs (sudo, curl, flatpak, pacstall, mise) when missing.
+# @brief Install the tools dot.sh itself needs (sudo, curl, flatpak, mise) when missing.
 #
 # These are bootstrap tools, so they are not listed in packages.conf or packages.lock.
 ##
@@ -280,7 +262,6 @@ init() {
         $SUDO apt-get install -y "${missing[@]}"
     fi
     flatpak_setup
-    pacstall_setup
     mise_setup
     ok "Done."
 }
@@ -383,7 +364,7 @@ main() {
     require_file "$MANIFEST"
 
     cli_init "dot.sh" "0.1.0" "Debian dotfiles bootstrap (packages listed in packages.conf)."
-    cli_add init    "Install the tools dot.sh needs: sudo, curl, flatpak, pacstall, mise" init
+    cli_add init    "Install the tools dot.sh needs: sudo, curl, flatpak, mise" init
     cli_add config  "Configure tailscaled under systemd (no download)" config
     cli_add install "Install the versions in packages.lock (a mismatch only warns)" install
     cli_add update  "Install missing, prune removed, upgrade, then rewrite packages.lock" update

@@ -181,8 +181,21 @@ i3_setup() {
 
     if [[ ! -e "$HOME/.xinitrc" ]]; then
         step 1 "Writing ~/.xinitrc (startx runs i3)"
-        printf 'exec i3\n' >"$HOME/.xinitrc"
+        # startx from a TTY leaves XDG_SESSION_TYPE=tty (RustDesk requires x11)
+        # and leaves DISPLAY/XAUTHORITY out of systemd --user, which makes
+        # xdg-desktop-portal-gtk fail and Flatpak apps stall ~25s per call.
+        cat >"$HOME/.xinitrc" <<'XINITRC'
+export XDG_SESSION_TYPE=x11
+dbus-update-activation-environment --systemd DISPLAY XAUTHORITY XDG_SESSION_TYPE
+exec i3
+XINITRC
     fi
+
+    # Desktop override: force XDG_SESSION_TYPE=x11 for the Flatpak RustDesk too
+    # (covers an already-running i3 session that still has XDG_SESSION_TYPE=tty).
+    ensure_dir "$HOME/.local/share/applications"
+    link_config "$REPO_DIR/dots/applications/com.rustdesk.RustDesk.desktop" \
+        "$HOME/.local/share/applications/com.rustdesk.RustDesk.desktop"
     ok "i3 configured. Start it with: startx"
 }
 

@@ -1,0 +1,12 @@
+# Override the Flatpak-exported RustDesk launcher so it always starts on X11.
+# startx from a TTY leaves XDG_SESSION_TYPE=tty, which makes RustDesk fail with
+# "Unsupported display server tty, x11 expected".
+[Desktop Entry]
+Name=RustDesk
+Comment=Remote Desktop
+Exec=env XDG_SESSION_TYPE=x11 /usr/bin/flatpak run --branch=stable --arch=x86_64 --command=rustdesk --file-forwarding com.rustdesk.RustDesk @@u %u @@
+Icon=com.rustdesk.RustDesk
+Terminal=false
+Type=Application
+Categories=Network;RemoteAccess;GTK;
+StartupWMClass=rustdesk
