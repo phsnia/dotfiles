@@ -1,6 +1,6 @@
 # dot.ps1 - keep the packages in packages.conf installed and up to date (Windows dot.sh).
 #
-# Manifest: packages.conf, INI-style sections [scoop] [winget].
+# Manifest: packages.conf, INI-style sections [scoop] [winget] [mise].
 # Lock:     packages.lock, "name=version" per package, written by update/lock.
 #           Commit it: install reproduces it where the version is still
 #           available, prune removes what left the manifest.
@@ -9,10 +9,11 @@
 # Run bootstrap.ps1 first: it installs scoop and winget.
 
 . "$PSScriptRoot\ps1\hmw\kernel\cli.ps1"
+. "$PSScriptRoot\ps1\hmw\kernel\stow.ps1"
 
 $Manifest = Join-Path $PSScriptRoot 'packages.conf'
 $Lock = Join-Path $PSScriptRoot 'packages.lock'
-$Tools = 'scoop', 'winget'
+$Tools = 'scoop', 'winget', 'mise'
 
 # --- Manifest and lock -------------------------------------------------------
 
@@ -37,6 +38,15 @@ function get_installed([string]$Tool) {
     if ($Tool -eq 'scoop') {
         $json = (scoop export) -join "`n" | ConvertFrom-Json -ErrorAction Stop
         foreach ($app in $json.apps) { if ($app.Info -notmatch 'failed') { $map[$app.Name] = $app.Version } }
+    } elseif ($Tool -eq 'mise') {
+        $json = mise ls --installed --json | ConvertFrom-Json -ErrorAction Stop
+        foreach ($prop in $json.PSObject.Properties) {
+            $versions = @($prop.Value | Where-Object installed)
+            if (-not $versions) { continue }
+            $pick = $versions | Where-Object active | Select-Object -First 1
+            if (-not $pick) { $pick = $versions[0] }
+            $map[$prop.Name] = $pick.version
+        }
     } else {
         $file = Join-Path $env:TEMP "dot_winget_$PID.json"
         try {
@@ -79,6 +89,9 @@ function install_package([string]$Tool, [string]$Id, [string]$Version) {
     if ($Tool -eq 'scoop') {
         $name = if ($Version) { "$Id@$Version" } else { $Id }
         scoop install $name | Out-Host
+    } elseif ($Tool -eq 'mise') {
+        $spec = if ($Version) { "$Id@$Version" } else { $Id }
+        mise use -g $spec | Out-Host
     } else {
         $pin = if ($Version) { '--version', $Version } else { @() }
         winget install -e --id $Id @pin --accept-source-agreements --accept-package-agreements | Out-Host
@@ -86,10 +99,12 @@ function install_package([string]$Tool, [string]$Id, [string]$Version) {
 }
 function remove_package([string]$Tool, [string]$Id) {
     if ($Tool -eq 'scoop') { scoop uninstall $Id | Out-Host }
+    elseif ($Tool -eq 'mise') { mise unuse -g $Id | Out-Host }
     else { winget uninstall -e --id $Id --accept-source-agreements | Out-Host }
 }
 function upgrade_package([string]$Tool, [string]$Id) {
     if ($Tool -eq 'scoop') { scoop update $Id | Out-Host; return }
+    if ($Tool -eq 'mise') { mise upgrade $Id | Out-Host; return }
     winget upgrade -e --id $Id --accept-source-agreements --accept-package-agreements | Out-Host
     # -1978335189: no applicable upgrade.
     if ($LASTEXITCODE -notin 0, -1978335189) { warn "winget: failed to upgrade $Id (exit code $LASTEXITCODE)" }
@@ -149,6 +164,7 @@ function dot_init {
     require_cmd git
     $buckets = @(scoop bucket list | ForEach-Object Name)
     foreach ($b in 'extras', 'versions', 'java') { if ($b -notin $buckets) { scoop bucket add $b | Out-Host } }
+    link_config (Join-Path $PSScriptRoot '..\.agents') (Join-Path $HOME '.agents')
     ok 'Done.'
 }
 
@@ -171,7 +187,7 @@ if ($MyInvocation.InvocationName -eq '.') { return }
 
 require_file $Manifest
 cli_init 'dot.ps1' '0.1.0' 'Windows packages listed in packages.conf.'
-cli_add init    'Install what dot.ps1 needs: git and the scoop buckets'       'dot_init'
+cli_add init    'Install git and the scoop buckets, link .agents into ~'      'dot_init'
 cli_add install 'Install what packages.lock says (a mismatch only warns)'      'dot_install'
 cli_add update  'Upgrade, install missing, prune removed, rewrite the lock'   'dot_update'
 cli_add lock    'Rewrite packages.lock from what is installed now'             'lock_write'

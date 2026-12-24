@@ -39,14 +39,13 @@ function cli_usage {
 }
 
 ##
-# @brief Run a command. Throws when it is missing or unknown.
+# @brief Run a command. No command shows usage; throws when unknown.
 # @param args Command name, then its arguments.
 ##
 function cli_run {
     $command = "$($args[0])"
     $rest = @($args | Select-Object -Skip 1)
-    if (-not $command) { cli_usage | Write-Host; die 'no command given' }
-    if ($command -in 'help', '-h', '--help') { return cli_usage }
+    if (-not $command -or $command -in 'help', '-h', '--help') { return cli_usage }
     if ($command -in 'version', '-v', '--version') { return "$($HMW_CLI.Name) $($HMW_CLI.Version)" }
     $entry = $HMW_CLI.Commands[$command]
     if (-not $entry) { cli_usage | Write-Host; die "Unknown command: $command" }
