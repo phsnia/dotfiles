@@ -128,20 +128,25 @@ mise_remove() { mise unuse -g "$1"; }
 mise_upgrade() { mise upgrade "$@"; }
 
 mise_setup() {
+    local bashrc="$HOME/.bashrc" line
+    local path_line='export PATH="$HOME/.local/bin:$PATH"' activate='eval "$(mise activate bash)"'
+
+    export PATH="$HOME/.local/bin:$PATH"
     if ! has_cmd mise; then
         info "Installing mise"
         curl -fsSL https://mise.run | sh
-        export PATH="$HOME/.local/bin:$PATH"
     fi
-    if has_cmd mise; then
-        local bashrc="$HOME/.bashrc" line='eval "$(mise activate bash)"'
-        if ! grep -Fqx -- "$line" "$bashrc" 2>/dev/null; then
-            printf '\n%s\n' "$line" >> "$bashrc"
-            info "Added mise activation to $bashrc"
-        fi
-    else
-        warn "mise is not on PATH yet; add ~/.local/bin to PATH"
+    has_cmd mise || { warn "mise was not installed"; return 0; }
+
+    # PATH must come before activation: drop a lone activation line, re-added below.
+    if [[ -f $bashrc ]] && ! grep -Fqx -- "$path_line" "$bashrc"; then
+        sed -i --follow-symlinks '/^eval "$(mise activate bash)"$/d' "$bashrc"
     fi
+    for line in "$path_line" "$activate"; do
+        grep -Fqx -- "$line" "$bashrc" 2>/dev/null && continue
+        printf '%s\n' "$line" >> "$bashrc"
+        info "Added to $bashrc: $line"
+    done
 }
 
 # Pins to the locked version when there is one; falls back to the manifest entry.

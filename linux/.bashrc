@@ -37,10 +37,9 @@ tldrv() {
 alias src="source ~/.bashrc"
 
 PS1='[\u@\h \W]\$ '
+export PATH="$HOME/.local/bin:$PATH"
 eval "$(mise activate bash)"
-export PATH="$HOME/.local/bin:$PATH"
 alias tealdeer='tldr'
-export PATH="$HOME/.local/bin:$PATH"
 
 # opencode
 export PATH="$HOME/.opencode/bin:$PATH"

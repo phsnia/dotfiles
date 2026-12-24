@@ -84,7 +84,8 @@ docker_setup() {
 # stow helpers: backup_path, link_config.
 source "$REPO_DIR/bash/hmw/Kernel/stow.sh"
 
-# Link dots/ssh into ~/.config/ssh and point ~/.ssh/config at it.
+# Install openssh-client, link dots/ssh into ~/.config/ssh, and point
+# ~/.ssh/config at it.
 #
 # ~/.ssh cannot be linked wholesale (private keys live there), and ssh has no
 # XDG support, so ~/.ssh/config gets a one-line Include shim.
@@ -93,6 +94,14 @@ source "$REPO_DIR/bash/hmw/Kernel/stow.sh"
 #   ssh_setup
 ssh_setup() {
     info "Configuring ssh..."
+
+    if ! has_cmd ssh; then
+        step 1 "Installing openssh-client"
+        sudo apt-get update
+        sudo DEBIAN_FRONTEND=noninteractive apt-get install -y openssh-client
+    fi
+    has_cmd ssh || die "ssh is not installed; could not install openssh-client."
+
     local include="Include ~/.config/ssh/config"
 
     ensure_dir "$CONFIG_DIR"
@@ -113,6 +122,8 @@ ssh_setup() {
     if [[ ! -f "$CONFIG_DIR/ssh/local" ]]; then
         step 1 "Seeding ~/.config/ssh/local from local.example"
         install -m 600 "$CONFIG_DIR/ssh/local.example" "$CONFIG_DIR/ssh/local"
+    else
+        chmod 600 "$CONFIG_DIR/ssh/local"
     fi
     ok "ssh configured."
 }
@@ -318,7 +329,7 @@ main() {
     cli_add packages  "Upgrade the system, install packages with dot.sh" packages
     cli_add system    "Set timezone and NTP"                             system
     cli_add docker    "Enable docker, add user to its group"             docker_setup
-    cli_add ssh       "Link ssh config and the ~/.ssh/config shim"       ssh_setup
+    cli_add ssh       "Install openssh-client and link ssh config"       ssh_setup
     cli_add github    "Link git config, write identity, make an ssh key" github_setup
     cli_add i3        "Link the i3 config, write ~/.xinitrc"             i3_setup
     cli_add alacritty "Write the alacritty config (default font)"       alacritty_setup
