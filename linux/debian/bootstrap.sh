@@ -176,12 +176,7 @@ github_setup() {
     cat "$key.pub"
     info "Then verify the host fingerprint and run: ssh -T git@github.com"
 }
-
-# Link dots/i3 into ~/.config/i3; start i3 from ~/.xinitrc when there is none.
-#
-# Needs the i3 package from packages.conf (run the packages stage first).
-#
-# @example
+=
 #   i3_setup
 i3_setup() {
     info "Configuring i3..."

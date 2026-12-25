@@ -1,0 +1,17 @@
+services:
+  zrok:
+    image: ${APP_IMAGE:-openziti/zrok2:2.0.12}
+    container_name: ${CONTAINER_NAME:-zrok}
+    restart: unless-stopped
+    network_mode: host
+    entrypoint: ["bash", "-c", 'zrok2-enable && exec zrok2 agent start']
+    env_file:
+      - .env
+    environment:
+      ZROK2_ENABLE_TOKEN: ${ZROK2_ENABLE_TOKEN:?Set ZROK2_ENABLE_TOKEN in .env}
+      ZROK2_ENVIRONMENT_NAME: ${ZROK_DESCRIPTION:-phng@debian}
+    volumes:
+      - zrok_data:/home/ziggy
+
+volumes:
+  zrok_data:

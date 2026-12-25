@@ -136,7 +136,7 @@ def value(k, v):
     return v
 
 root = sys.argv[1]
-examples = sorted(glob.glob(os.path.join(root, '*', '.env.example')))
+examples = sorted(glob.glob(os.path.join(root, '**', '.env.example'), recursive=True))
 merged = {}
 for ex in examples:
     dest = os.path.join(os.path.dirname(ex), '.env')

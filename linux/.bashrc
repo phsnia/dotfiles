@@ -40,6 +40,7 @@ PS1='[\u@\h \W]\$ '
 export PATH="$HOME/.local/bin:$PATH"
 eval "$(mise activate bash)"
 alias tealdeer='tldr'
+alias zrok2='$HOME/dotfiles/docker/tunnels/zrok/zrok.sh'
 
 # opencode
 export PATH="$HOME/.opencode/bin:$PATH"

@@ -1,0 +1,18 @@
+services:
+  ngrok:
+    image: ${APP_IMAGE:-ngrok/ngrok:latest}
+    container_name: ${CONTAINER_NAME:-ngrok}
+    restart: unless-stopped
+    network_mode: host
+
+    entrypoint: ["sh", "-c", 'exec ngrok http "$${NGROK_TARGET:-http://localhost:8080}" --log=stdout']
+
+    env_file:
+      - .env
+
+    healthcheck:
+      test: ["CMD", "sh", "-c", "wget -q -O /dev/null http://localhost:4040/api/tunnels"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

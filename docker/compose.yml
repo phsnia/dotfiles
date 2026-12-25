@@ -13,3 +13,6 @@ include:
   - ./dbx/compose.yml
   - ./n8n/compose.yml
   - ./1panel/compose.yml
+  # tunnels
+  - ./tunnels/ngrok/compose.yml
+  - ./tunnels/zrok/compose.yml
