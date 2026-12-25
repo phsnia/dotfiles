@@ -167,7 +167,6 @@ Describe "bootstrap (Pester)" {
             Get-Command Invoke-Drivers -ErrorAction SilentlyContinue | Should Not BeNullOrEmpty
             Get-Command Complete-Bootstrap -ErrorAction SilentlyContinue | Should Not BeNullOrEmpty
             Get-Command Link-SharedSkills -ErrorAction SilentlyContinue | Should Not BeNullOrEmpty
-            Get-Command Link-Agents -ErrorAction SilentlyContinue | Should Not BeNullOrEmpty
             # The stage marker framework is gone: one marker, one stage.
             Get-Command Get-StageMarkerPath -ErrorAction SilentlyContinue | Should BeNullOrEmpty
             Get-Command Test-Stage -ErrorAction SilentlyContinue | Should BeNullOrEmpty
@@ -488,7 +487,6 @@ Describe "bootstrap (Pester)" {
             )
             Mock -CommandName Test-ProfileLinked -MockWith { $true }
             Mock -CommandName Link-SharedSkills -MockWith {}
-            Mock -CommandName Link-Agents -MockWith {}
 
             Invoke-WindowsUpdates
             Complete-Bootstrap
@@ -665,7 +663,6 @@ Describe "bootstrap (Pester)" {
             }
             Mock -CommandName Remove-Item -MockWith {}
             Mock -CommandName Link-SharedSkills -MockWith {}
-            Mock -CommandName Link-Agents -MockWith {}
         }
 
         It "skips when the profile is already linked and saves completion state" {
@@ -676,7 +673,6 @@ Describe "bootstrap (Pester)" {
             $script:NewItems.Count | Should Be 0
             Test-Path $Config.StateFile | Should Be $true
             (Get-Content $Config.StateFile -Raw | ConvertFrom-Json).status | Should Be 'complete'
-            Assert-MockCalled Link-Agents -Times 1 -Exactly -Scope It
         }
 
         It "creates the symlink and verifies it" {
@@ -760,71 +756,6 @@ Describe "bootstrap (Pester)" {
         It "falls back to the leaf for a path outside the home root" {
             Get-BackupPath -Path (Join-Path $script:TempRoot 'agents-dest') -HomeRoot $script:BackupHome -BackupRoot $script:BackupRoot |
                 Should Be (Join-Path $script:BackupRoot 'agents-dest.bak')
-        }
-    }
-
-    Context "Link-Agents" {
-        BeforeEach {
-            # Pester 3.4 leaks Test-Path mocks from earlier contexts; re-pin to
-            # real filesystem behavior and use real temp dirs for source/dest.
-            Mock -CommandName Test-Path -MockWith { param($Path) [System.IO.File]::Exists("$Path") -or [System.IO.Directory]::Exists("$Path") }
-            $script:AgentsSrc = Join-Path $script:TempRoot 'agents-src'
-            $script:AgentsDest = Join-Path $script:TempRoot 'agents-dest'
-            $script:AgentLinks = [System.Collections.Generic.List[object]]::new()
-            $script:AgentMoves = [System.Collections.Generic.List[string]]::new()
-        }
-
-        It "links the directory when the destination is missing" {
-            [System.IO.Directory]::CreateDirectory($script:AgentsSrc) | Out-Null
-            Mock -CommandName Get-Item -MockWith { $null }
-            Mock -CommandName New-Item -MockWith {
-                param($ItemType, $Path, $Target)
-                if ($ItemType -eq 'SymbolicLink') { $script:AgentLinks.Add(@{ Path = $Path; Target = $Target }) }
-            }
-
-            Link-Agents -Source $script:AgentsSrc -Destination $script:AgentsDest
-
-            $script:AgentLinks.Count | Should Be 1
-            $script:AgentLinks[0].Path | Should Be $script:AgentsDest
-            # -Target is a dynamic New-Item parameter the mock cannot capture.
-        }
-
-        It "skips when already linked" {
-            [System.IO.Directory]::CreateDirectory($script:AgentsSrc) | Out-Null
-            Mock -CommandName Get-Item -MockWith { [pscustomobject]@{ LinkType = 'SymbolicLink'; Target = @($script:AgentsSrc) } }
-            Mock -CommandName New-Item -MockWith { }
-
-            Link-Agents -Source $script:AgentsSrc -Destination $script:AgentsDest
-
-            # Get-Item proves the link check ran; New-Item proves it skipped.
-            Assert-MockCalled Get-Item -Times 1 -Exactly -Scope It
-            Assert-MockCalled New-Item -Times 0 -Exactly -Scope It
-        }
-
-        It "backs up a real destination directory" {
-            [System.IO.Directory]::CreateDirectory($script:AgentsSrc) | Out-Null
-            [System.IO.Directory]::CreateDirectory($script:AgentsDest) | Out-Null
-            Mock -CommandName Get-Item -MockWith { [pscustomobject]@{ LinkType = $null } }
-            Mock -CommandName Get-BackupPath -MockWith { Join-Path $script:TempRoot 'backups\agents.bak' }
-            Mock -CommandName Move-Item -MockWith { param($LiteralPath, $Destination) $script:AgentMoves.Add("$Destination") }
-            Mock -CommandName New-Item -MockWith {
-                param($ItemType, $Path, $Target)
-                if ($ItemType -eq 'SymbolicLink') { $script:AgentLinks.Add(@{ Path = $Path; Target = $Target }) }
-            }
-
-            Link-Agents -Source $script:AgentsSrc -Destination $script:AgentsDest
-
-            $script:AgentMoves.Count | Should Be 1
-            $script:AgentMoves[0] | Should Be (Join-Path $script:TempRoot 'backups\agents.bak')
-            @($script:AgentLinks | Where-Object { $_.Path -eq $script:AgentsDest }).Count | Should Be 1
-        }
-
-        It "skips when the source is missing" {
-            Mock -CommandName New-Item -MockWith { }
-
-            { Link-Agents -Source (Join-Path $script:TempRoot 'no-such-src') -Destination $script:AgentsDest } | Should Not Throw
-
-            Assert-MockCalled New-Item -Times 0 -Exactly -Scope It
         }
     }
 

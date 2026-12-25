@@ -35,11 +35,11 @@
       "source": "Fission-AI/OpenSpec",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Fission-AI/OpenSpec.git",
-      "ref": "v2.4.1",
+      "ref": "v2.4.2",
       "skillPath": "skills/openspec-explore/SKILL.md",
-      "skillFolderHash": "a122e25677ac7acd31ea5c973d5c9b5f96db6c36",
+      "skillFolderHash": "b2945f80ed5996734e413793fe4833e249a08f8a",
       "installedAt": "2026-12-16T09:44:44.545Z",
-      "updatedAt": "2026-12-16T09:44:44.545Z"
+      "updatedAt": "2026-12-24T12:01:59.455Z"
     },
     "openspec-propose": {
       "source": "Fission-AI/OpenSpec",

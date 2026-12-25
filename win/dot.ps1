@@ -9,7 +9,6 @@
 # Run bootstrap.ps1 first: it installs scoop and winget.
 
 . "$PSScriptRoot\ps1\hmw\kernel\cli.ps1"
-. "$PSScriptRoot\ps1\hmw\kernel\stow.ps1"
 
 $Manifest = Join-Path $PSScriptRoot 'packages.conf'
 $Lock = Join-Path $PSScriptRoot 'packages.lock'
@@ -164,7 +163,9 @@ function dot_init {
     require_cmd git
     $buckets = @(scoop bucket list | ForEach-Object Name)
     foreach ($b in 'extras', 'versions', 'java') { if ($b -notin $buckets) { scoop bucket add $b | Out-Host } }
-    link_config (Join-Path $PSScriptRoot '..\.agents') (Join-Path $HOME '.agents')
+    # Git's bash, not the WSL launcher that `bash` may resolve to; exec-path is <git>\mingw64\libexec\git-core.
+    $bash = Join-Path (git --exec-path) '..\..\..\bin\bash.exe'
+    & $bash (Join-Path $PSScriptRoot '..\.agents\script.sh') | Out-Host
     ok 'Done.'
 }
 
@@ -187,7 +188,7 @@ if ($MyInvocation.InvocationName -eq '.') { return }
 
 require_file $Manifest
 cli_init 'dot.ps1' '0.1.0' 'Windows packages listed in packages.conf.'
-cli_add init    'Install git and the scoop buckets, link .agents into ~'      'dot_init'
+cli_add init    'Install git and the scoop buckets, sync .agents skills to Claude' 'dot_init'
 cli_add install 'Install what packages.lock says (a mismatch only warns)'      'dot_install'
 cli_add update  'Upgrade, install missing, prune removed, rewrite the lock'   'dot_update'
 cli_add lock    'Rewrite packages.lock from what is installed now'             'lock_write'
