@@ -32,7 +32,7 @@ ok() {
 # @param msg Message to print.
 ##
 err() {
-    printf "${RED}==>${RESET} %s\n" "$*" >&2
+    printf '%b==>%b %s\n' "$RED" "$RESET" "$*" >&2
 }
 
 ##
@@ -41,7 +41,7 @@ err() {
 # @param msg Message to print.
 ##
 warn() {
-    printf "${YELLOW}==>${RESET} %s\n" "$*" >&2
+    printf '%b==>%b %s\n' "$YELLOW" "$RESET" "$*" >&2
 }
 
 ##
@@ -50,7 +50,7 @@ warn() {
 # @param msg Message to print.
 ##
 info() {
-    printf "${BLUE}==>${RESET} %s\n" "$*"
+    printf '%b==>%b %s\n' "$BLUE" "$RESET" "$*"
 }
 
 # /// Error handling ///
@@ -262,4 +262,136 @@ require_dir() {
     for path in "$@"; do
         is_dir "$path" || die "Directory not found: $path"
     done
+}
+
+##
+# @brief Read directory entries.
+#
+# @param path Directory to read.
+# @param format all, file, or dir.
+# @param regex Optional regex to match entry names.
+# @return 0 on success, 1 if directory is invalid, 2 if format is invalid.
+##
+read_dir() {
+    local path="$1"
+    local format="${2:-all}"
+    local regex="${3}"
+
+    local -a pathname_pattern=(
+        "$path"/*
+        "$path"/.[!.]*
+        "$path"/..?*
+    )
+    local entry
+
+    is_dir "$path" || return 1
+    case "$format" in
+        all|file|dir) ;;
+        *) return 2 ;;
+    esac
+
+    for entry in "${pathname_pattern[@]}"; do
+        [[ -e "$entry" || -L "$entry" ]] || continue
+
+        case "$format" in
+            all)  printf '%s\n' "$entry" ;;
+            file) [[ -f "$entry" ]] && printf '%s\n' "$entry" ;;
+            dir)  [[ -d "$entry" ]] && printf '%s\n' "$entry" ;;
+        esac
+    done
+}
+
+# @brief Read the contents of a file.
+#
+# @param path File path.
+# @return 0 on success, 1 if file is invalid or unreadable.
+##
+read_file() {
+    local path="$1"
+
+    is_file "$path" && [[ -r "$path" ]] || return 1
+
+    cat -- "$path"
+}
+
+file_description() {
+    local path="$1"
+    local format="${2:-default}"
+
+    [[ -f "$path" && -r "$path" ]] || return 1
+
+    case "$format" in
+        default) command file -- "$path" ;;
+        brief)   command file -b -- "$path" ;;
+        mime)    command file -i -- "$path" ;;
+        *)       return 2 ;;
+    esac
+}
+
+##
+# @brief Write text and a trailing newline to a file, replacing its contents.
+#
+# @param path File path; its directory must exist.
+# @param content Text to write.
+# @return 0 on success, 1 if the file cannot be written.
+##
+write_file() {
+    local path="$1"
+    local content="${2:-}"
+
+    printf '%s\n' "$content" > "$path"
+}
+
+##
+# @brief Append text and a trailing newline to a file, creating it if missing.
+#
+# @param path File path; its directory must exist.
+# @param content Text to append.
+# @return 0 on success, 1 if the file cannot be written.
+##
+append_file() {
+    local path="$1"
+    local content="${2:-}"
+
+    printf '%s\n' "$content" >> "$path"
+}
+
+##
+# @brief Create an empty file, or update its timestamps if it exists.
+#
+# @param path File path; its directory must exist.
+# @return 0 on success, non-zero otherwise.
+##
+touch_file() {
+    touch -- "$1"
+}
+
+##
+# @brief Copy a file, replacing the destination if it exists.
+#
+# @param src Source file.
+# @param dest Destination file or directory.
+# @return 0 on success, 1 if src is not a file or the copy fails.
+##
+copy_file() {
+    local src="$1"
+    local dest="$2"
+
+    is_file "$src" || return 1
+
+    cp -- "$src" "$dest"
+}
+
+##
+# @brief Remove a file or symlink.
+#
+# @param path File path; directories are not removed.
+# @return 0 on success, 1 if path is not a file or symlink, or removal fails.
+##
+remove_file() {
+    local path="$1"
+
+    is_file "$path" || is_link "$path" || return 1
+
+    rm -f -- "$path"
 }
