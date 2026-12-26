@@ -1,0 +1,21 @@
+services:
+  cockroach:
+    image: ${APP_IMAGE:-cockroachdb/cockroach:latest}
+    container_name: ${CONTAINER_NAME:-cockroach}
+    restart: unless-stopped
+    command: ["start-single-node", "--insecure"]
+    ports:
+      # Localhost only: insecure mode has no password
+      - "0.0.0.0:${COCKROACH_PORT:-26257}:26257"
+      - "0.0.0.0:${COCKROACH_UI_PORT:-8082}:8080"
+    volumes:
+      - cockroach_data:/cockroach/cockroach-data
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/health?ready=1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  cockroach_data:

@@ -1,0 +1,21 @@
+services:
+  cassandra:
+    image: ${APP_IMAGE:-cassandra:5}
+    container_name: ${CONTAINER_NAME:-cassandra}
+    restart: unless-stopped
+    environment:
+      MAX_HEAP_SIZE: ${CASSANDRA_HEAP:-1G}
+      HEAP_NEWSIZE: 200M
+    ports:
+      - "0.0.0.0:${CASSANDRA_PORT:-9042}:9042"
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD", "cqlsh", "-e", "DESCRIBE KEYSPACES"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+volumes:
+  cassandra_data:

@@ -1,0 +1,20 @@
+services:
+  scylla:
+    image: ${APP_IMAGE:-scylladb/scylla:latest}
+    container_name: ${CONTAINER_NAME:-scylla}
+    restart: unless-stopped
+    command: ["--developer-mode=1", "--smp=${SCYLLA_SMP:-1}", "--memory=${SCYLLA_MEMORY:-1G}", "--overprovisioned=1"]
+    ports:
+      # Localhost only: authentication is disabled by default
+      - "127.0.0.1:${SCYLLA_PORT:-9043}:9042"
+    volumes:
+      - scylla_data:/var/lib/scylla
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh $$(hostname -i) -e 'DESCRIBE KEYSPACES'"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+volumes:
+  scylla_data:

@@ -9,7 +9,7 @@
 set -Eeuo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-source "$ROOT/../../../bash/hmw/Kernel/core.sh"
+source "$ROOT/../../bash/hmw/Kernel/core.sh"
 trap_errors
 
 require_cmd docker
